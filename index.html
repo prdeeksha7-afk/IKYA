@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IKYA SCHOLARS | One Platform. 200+ Scholarships. Countless Opportunities.</title>
+    <meta name="description" content="Centralized scholarship discovery and management portal connecting every student with 200+ genuine government, private, and defence scholarships.">
+    
+    <!-- Google Fonts for Clean Modern Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom Soft Pastel Stylesheet -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+    <!-- TOP ANNOUNCEMENT BANNER -->
+    <div style="background: var(--soft-lavender); color: #432874; padding: 6px 12px; font-size: 12.5px; font-weight: 600; text-align: center; border-bottom: 1px solid rgba(120, 155, 203, 0.25);">
+        ✨ <strong>217+ Genuine Scholarships Available</strong> • Central & State Govt, Private CSR, Defence Welfare & Girls Education • 100% Free Access
+    </div>
+
+    <!-- NAVIGATION BAR -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="#home" class="brand" onclick="navigateTo('home')">
+                <div class="brand-logo-icon">IS</div>
+                <div class="brand-text">
+                    <h1>IKYA SCHOLARS</h1>
+                    <span>One Platform. Countless Opportunities.</span>
+                </div>
+            </a>
+            
+            <ul class="nav-links">
+                <li><a href="#home" class="active" onclick="navigateTo('home')">Home</a></li>
+                <li><a href="#scholarships" onclick="navigateTo('scholarships')">Scholarships</a></li>
+                <li><a href="#eligibility" onclick="navigateTo('eligibility')">Eligibility Checker</a></li>
+                <li id="nav-dashboard-link" style="display: none;"><a href="#dashboard" onclick="navigateTo('dashboard')">Student Dashboard</a></li>
+                <li id="nav-admin-link" style="display: none;"><a href="#admin" onclick="navigateTo('admin')">Admin Panel</a></li>
+                <li><a href="#about" onclick="navigateTo('about')">About Us</a></li>
+                <li><a href="#contact" onclick="navigateTo('contact')">Contact Support</a></li>
+            </ul>
+            
+            <div class="nav-actions" id="nav-auth-actions">
+                <!-- Dynamically populated by app.js (Login / Register / User menu) -->
+            </div>
+        </div>
+    </nav>
+
+    <!-- =========================================================================
+         VIEW 1: HOME PAGE
+         ========================================================================= -->
+    <main id="view-home" class="view-container">
+        <!-- HERO SECTION -->
+        <section class="hero-section">
+            <div class="container hero-content">
+                <div>
+                    <div class="hero-tag">
+                        🎓 Unified Indian Scholarship Portal
+                    </div>
+                    <h2 class="hero-title">
+                        One Platform.<br>
+                        <span>200+ Scholarships.</span><br>
+                        Countless Opportunities.
+                    </h2>
+                    <p class="hero-subtitle">
+                        IKYA SCHOLARS is a modern scholarship discovery portal for students of all educational backgrounds—from primary school to PhD, medical, engineering, arts, and defence families.
+                    </p>
+                    
+                    <!-- Quick Hero Search Box -->
+                    <div class="search-box-wrapper">
+                        <span style="font-size: 18px; margin-right: 8px;">🔍</span>
+                        <input type="text" id="home-search-input" onkeypress="handleHomeSearch(event)" placeholder="Search by scholarship name, provider (e.g. Tata, NSP, Reliance), or course...">
+                        <button onclick="executeHomeSearch()" class="btn btn-primary btn-sm">Search</button>
+                    </div>
+                    
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                        <button onclick="navigateTo('eligibility')" class="btn btn-primary btn-lg">
+                            🎯 Check Your Eligibility Now
+                        </button>
+                        <button onclick="navigateTo('scholarships')" class="btn btn-secondary btn-lg">
+                            📚 Explore All Scholarships
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Hero Action Card -->
+                <div>
+                    <div class="hero-cta-card">
+                        <span class="badge badge-mint" style="margin-bottom: 10px;">⚡ Smart Matching Engine</span>
+                        <h3>Find Out Exactly Why You Qualify</h3>
+                        <p>
+                            Don't guess which schemes apply to you. Enter your details once to receive a tailored breakdown:
+                        </p>
+                        
+                        <div style="display: grid; gap: 10px; margin-bottom: 24px;">
+                            <div style="display: flex; align-items: center; gap: 10px; font-size: 13.5px;">
+                                <span style="background: var(--soft-mint); padding: 4px 8px; border-radius: 6px; font-weight: 700; color: #166534;">✓</span>
+                                <strong>Eligible Scholarships:</strong> Ready-to-apply matches.
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px; font-size: 13.5px;">
+                                <span style="background: var(--soft-amber); padding: 4px 8px; border-radius: 6px; font-weight: 700; color: #854d0e;">⏳</span>
+                                <strong>Potentially Eligible:</strong> Pending documentation.
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px; font-size: 13.5px;">
+                                <span style="background: var(--soft-coral); padding: 4px 8px; border-radius: 6px; font-weight: 700; color: #991b1b;">✕</span>
+                                <strong>Not Eligible:</strong> Exact disqualification reasons.
+                            </div>
+                        </div>
+                        
+                        <button onclick="navigateTo('eligibility')" class="btn btn-primary" style="width: 100%;">
+                            Start 2-Minute Eligibility Check 🚀
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Live Platform Statistics -->
+            <div class="container">
+                <div class="stats-grid" id="hero-stats-grid">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- CATEGORIES EXPLORER -->
+        <section style="padding: 48px 0; background: #ffffff; border-bottom: 1px solid var(--border-subtle);">
+            <div class="container">
+                <div style="text-align: center; max-width: 650px; margin: 0 auto 28px auto;">
+                    <span class="badge badge-lavender" style="margin-bottom: 8px;">Diverse Opportunities</span>
+                    <h3 style="font-size: 28px; font-weight: 800;">Browse Scholarships by Category</h3>
+                    <p style="color: #64748b; font-size: 14.5px;">Genuine schemes from central ministries, state portals, CSR programs, and defence organizations.</p>
+                </div>
+                
+                <div class="category-pills" style="justify-content: center;">
+                    <button class="cat-pill active" onclick="filterByCategoryPill('All')">🌟 All Scholarships</button>
+                    <button class="cat-pill" onclick="filterByCategoryPill('National Government')">🏛️ National Government (NSP)</button>
+                    <button class="cat-pill" onclick="filterByCategoryPill('State Government')">📍 State Government (SSP, etc.)</button>
+                    <button class="cat-pill" onclick="filterByCategoryPill('Private & CSR')">🏢 Corporate & Foundations</button>
+                    <button class="cat-pill" onclick="filterByCategoryPill('Defence Welfare')">🎖️ Army & Defence Welfare</button>
+                    <button class="cat-pill" onclick="filterByCategoryPill('Girls Education')">👩 Girls & Women Empowerment</button>
+                    <button class="cat-pill" onclick="filterByCategoryPill('Disability')">♿ Specially-Abled Students</button>
+                    <button class="cat-pill" onclick="filterByCategoryPill('Sports')">🏅 Sports & Athletes</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- FEATURED SCHOLARSHIPS SECTION -->
+        <section style="padding: 56px 0;">
+            <div class="container">
+                <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px;">
+                    <div>
+                        <span class="badge badge-mint" style="margin-bottom: 6px;">Top Opportunities</span>
+                        <h3 style="font-size: 26px; font-weight: 800;">Featured & Popular Scholarships</h3>
+                    </div>
+                    <button onclick="navigateTo('scholarships')" class="btn btn-outline btn-sm">View All 217+ Schemes →</button>
+                </div>
+                
+                <div class="scholarship-grid" id="home-featured-grid">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- UPCOMING DEADLINES TICKER -->
+        <section style="padding: 48px 0; background: #f8fafc; border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle);">
+            <div class="container">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <div>
+                        <span class="badge badge-amber">Urgent Deadlines</span>
+                        <h3 style="font-size: 22px; font-weight: 800; margin-top: 4px;">Upcoming Application Deadlines</h3>
+                    </div>
+                    <span style="font-size: 13px; color: #64748b;">Don't miss application windows</span>
+                </div>
+                
+                <div id="home-upcoming-list">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- WHY IKYA SCHOLARS HIGHLIGHTS -->
+        <section style="padding: 60px 0;">
+            <div class="container">
+                <div style="text-align: center; max-width: 600px; margin: 0 auto 40px auto;">
+                    <span class="badge badge-blue" style="margin-bottom: 8px;">Key Features</span>
+                    <h3 style="font-size: 28px; font-weight: 800;">Built to Solve Student Hardships</h3>
+                    <p style="color: #64748b; font-size: 15px;">Eliminating the need to search dozens of portals and wonder if you're eligible.</p>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px;">
+                    <div class="card" style="border-top: 4px solid var(--muted-blue);">
+                        <div style="font-size: 32px; margin-bottom: 12px;">🎯</div>
+                        <h4 style="font-size: 18px; margin-bottom: 8px;">Transparent Matching Engine</h4>
+                        <p style="font-size: 14px; color: #475569;">Instantly see which scholarships you qualify for, and receive exact, crystal-clear reasons for any you do not.</p>
+                    </div>
+                    
+                    <div class="card" style="border-top: 4px solid #10b981;">
+                        <div style="font-size: 32px; margin-bottom: 12px;">📁</div>
+                        <h4 style="font-size: 18px; margin-bottom: 8px;">Personal Document Vault</h4>
+                        <p style="font-size: 14px; color: #475569;">Upload your marks cards, income and caste certificates once. Automatically cross-check checklists on any scheme.</p>
+                    </div>
+                    
+                    <div class="card" style="border-top: 4px solid #f59e0b;">
+                        <div style="font-size: 32px; margin-bottom: 12px;">📊</div>
+                        <h4 style="font-size: 18px; margin-bottom: 8px;">Application Progress Tracker</h4>
+                        <p style="font-size: 14px; color: #475569;">Track progress visually from initial research (20%) up to verified submission (100%) and sanction status.</p>
+                    </div>
+                    
+                    <div class="card" style="border-top: 4px solid #8b5cf6;">
+                        <div style="font-size: 32px; margin-bottom: 12px;">🔗</div>
+                        <h4 style="font-size: 18px; margin-bottom: 8px;">100% Genuine Official Links</h4>
+                        <p style="font-size: 14px; color: #475569;">Never fall for phishing or third-party fee scams. Every scholarship connects directly to the genuine portal.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- =========================================================================
+         VIEW 2: SCHOLARSHIPS DIRECTORY
+         ========================================================================= -->
+    <main id="view-scholarships" class="view-container" style="display: none;">
+        <div class="container" style="padding-top: 36px; padding-bottom: 60px;">
+            <div style="margin-bottom: 28px;">
+                <span class="badge badge-blue">Centralized Database</span>
+                <h2 style="font-size: 30px; font-weight: 800; color: var(--dark-navy); margin-top: 4px;">200+ Genuine Scholarships Directory</h2>
+                <p style="color: #64748b; font-size: 15px;">Discover, filter and apply directly to verified financial schemes across India.</p>
+            </div>
+            
+            <!-- Filter & Search Controls Bar -->
+            <div class="card" style="padding: 20px; margin-bottom: 28px;">
+                <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; gap: 12px; margin-bottom: 14px;">
+                    <div>
+                        <label class="form-label">Search Schemes</label>
+                        <input type="text" id="sch-search-input" onkeyup="handleFilterChange()" placeholder="Search name, provider, course..." class="form-control">
+                    </div>
+                    <div>
+                        <label class="form-label">Category</label>
+                        <select id="sch-filter-category" onchange="handleFilterChange()" class="form-control">
+                            <option value="All">All Categories</option>
+                            <option value="National Government">National Government (NSP)</option>
+                            <option value="State Government">State Government</option>
+                            <option value="Private & CSR">Private & CSR</option>
+                            <option value="Defence Welfare">Defence Welfare</option>
+                            <option value="Girls Education">Girls Education</option>
+                            <option value="Disability">Disability</option>
+                            <option value="Sports">Sports</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Education Level</label>
+                        <select id="sch-filter-level" onchange="handleFilterChange()" class="form-control">
+                            <option value="All">All Education Levels</option>
+                            <option value="School">School (Primary / High)</option>
+                            <option value="PUC">PUC / 12th</option>
+                            <option value="Diploma">Diploma / Polytechnic</option>
+                            <option value="Undergraduate">Undergraduate Degree</option>
+                            <option value="Engineering">Engineering / B.Tech</option>
+                            <option value="Medical">Medical / MBBS / BDS</option>
+                            <option value="Postgraduate">Postgraduate / Masters</option>
+                            <option value="PhD">PhD / Research</option>
+                            <option value="Vocational">Vocational / ITI</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">State / Region</label>
+                        <select id="sch-filter-state" onchange="handleFilterChange()" class="form-control">
+                            <option value="All">All States (All India)</option>
+                            <option value="Karnataka">Karnataka</option>
+                            <option value="Maharashtra">Maharashtra</option>
+                            <option value="Tamil Nadu">Tamil Nadu</option>
+                            <option value="Kerala">Kerala</option>
+                            <option value="Andhra Pradesh">Andhra Pradesh</option>
+                            <option value="Telangana">Telangana</option>
+                            <option value="West Bengal">West Bengal</option>
+                            <option value="Uttar Pradesh">Uttar Pradesh</option>
+                            <option value="Bihar">Bihar</option>
+                            <option value="Gujarat">Gujarat</option>
+                            <option value="Rajasthan">Rajasthan</option>
+                            <option value="Delhi">Delhi</option>
+                            <option value="Punjab">Punjab</option>
+                            <option value="Odisha">Odisha</option>
+                            <option value="Madhya Pradesh">Madhya Pradesh</option>
+                            <option value="Assam">Assam</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Sort By</label>
+                        <select id="sch-filter-sort" onchange="handleFilterChange()" class="form-control">
+                            <option value="default">Featured First</option>
+                            <option value="deadline">Deadline (Soonest)</option>
+                            <option value="name">Alphabetical (A-Z)</option>
+                            <option value="recent">Recently Added</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div style="display: flex; justify-content: space-between; align-items: center; pt: 8px;">
+                    <span id="sch-results-count" style="font-size: 13.5px; font-weight: 700; color: #1e3a8a;">
+                        Loading scholarships...
+                    </span>
+                    <button onclick="resetScholarshipFilters()" class="btn btn-outline btn-sm" style="font-size: 12px; padding: 4px 10px;">
+                        Reset Filters
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Scholarships Grid -->
+            <div id="scholarships-list-grid" class="scholarship-grid">
+                <!-- Dynamically populated by JavaScript -->
+            </div>
+        </div>
+    </main>
+
+    <!-- =========================================================================
+         VIEW 3: SMART ELIGIBILITY CHECKER (MAIN FEATURE)
+         ========================================================================= -->
+    <main id="view-eligibility" class="view-container" style="display: none;">
+        <div class="container" style="padding-top: 36px; padding-bottom: 60px;">
+            <div style="max-width: 800px; margin: 0 auto;">
+                <div style="text-align: center; margin-bottom: 32px;">
+                    <span class="badge badge-mint" style="font-size: 13px; margin-bottom: 8px;">✨ Main Feature</span>
+                    <h2 style="font-size: 32px; font-weight: 800; color: var(--dark-navy);">Smart Eligibility Checker</h2>
+                    <p style="color: #64748b; font-size: 15px; margin-top: 4px;">
+                        Enter your academic, financial and personal details once. Our engine compares your profile against 217+ genuine scholarships.
+                    </p>
+                </div>
+                
+                <!-- Multi-Step Form Wizard Card -->
+                <div class="card" style="padding: 32px; box-shadow: var(--shadow-md);">
+                    <!-- Wizard Header & Direct Action -->
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--border-subtle); flex-wrap: wrap; gap: 10px;">
+                        <div>
+                            <h4 style="font-size: 16px; font-weight: 700; color: var(--dark-navy); margin: 0;">Eligibility Assessment Form</h4>
+                            <span style="font-size: 13px; color: #64748b;">Step through the 5 sections or evaluate directly anytime</span>
+                        </div>
+                        <button type="button" id="btn-check-eligibility" onclick="submitEligibilityChecker(event)" class="btn btn-primary check-eligibility-btn" style="font-weight: 700;">
+                            🎯 Check Eligibility
+                        </button>
+                    </div>
+
+                    <!-- Wizard Step Indicator -->
+                    <div class="wizard-progress">
+                        <div class="step-indicator active" id="step-indicator-1" onclick="renderWizardStep(1)">
+                            <div class="step-circle">1</div>
+                            <span class="step-label">Basic Info</span>
+                        </div>
+                        <div class="step-indicator" id="step-indicator-2" onclick="renderWizardStep(2)">
+                            <div class="step-circle">2</div>
+                            <span class="step-label">Financial</span>
+                        </div>
+                        <div class="step-indicator" id="step-indicator-3" onclick="renderWizardStep(3)">
+                            <div class="step-circle">3</div>
+                            <span class="step-label">Category</span>
+                        </div>
+                        <div class="step-indicator" id="step-indicator-4" onclick="renderWizardStep(4)">
+                            <div class="step-circle">4</div>
+                            <span class="step-label">Academic</span>
+                        </div>
+                        <div class="step-indicator" id="step-indicator-5" onclick="renderWizardStep(5)">
+                            <div class="step-circle">5</div>
+                            <span class="step-label">Defence / Other</span>
+                        </div>
+                    </div>
+                    
+                    <form id="eligibility-wizard-form" novalidate onsubmit="submitEligibilityChecker(event)">
+                        <!-- STEP 1: STUDENT & EDUCATION DETAILS -->
+                        <div id="wizard-step-1" class="wizard-step-content">
+                            <h4 style="font-size: 18px; margin-bottom: 16px; color: #1e3a8a;">Step 1: Student Information & Current Studies</h4>
+                            
+                            <div class="form-grid-2">
+                                <div class="form-group">
+                                    <label class="form-label">Full Name *</label>
+                                    <input type="text" id="el-name" name="name" class="form-control" value="Aditi Sharma">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Date of Birth</label>
+                                    <input type="date" id="el-dob" name="dob" class="form-control" value="2004-05-14">
+                                </div>
+                            </div>
+                            
+                            <div class="form-grid-3">
+                                <div class="form-group">
+                                    <label class="form-label">Gender *</label>
+                                    <select id="el-gender" name="gender" class="form-control">
+                                        <option value="Female">Female</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Other">Other / Transgender</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">State of Residence *</label>
+                                    <select id="el-state" name="state" class="form-control">
+                                        <option value="Karnataka" selected>Karnataka</option>
+                                        <option value="Maharashtra">Maharashtra</option>
+                                        <option value="Tamil Nadu">Tamil Nadu</option>
+                                        <option value="Kerala">Kerala</option>
+                                        <option value="Andhra Pradesh">Andhra Pradesh</option>
+                                        <option value="Telangana">Telangana</option>
+                                        <option value="West Bengal">West Bengal</option>
+                                        <option value="Uttar Pradesh">Uttar Pradesh</option>
+                                        <option value="Bihar">Bihar</option>
+                                        <option value="Gujarat">Gujarat</option>
+                                        <option value="Rajasthan">Rajasthan</option>
+                                        <option value="Delhi">Delhi</option>
+                                        <option value="Punjab">Punjab</option>
+                                        <option value="Odisha">Odisha</option>
+                                        <option value="Madhya Pradesh">Madhya Pradesh</option>
+                                        <option value="Assam">Assam</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">District</label>
+                                    <input type="text" id="el-district" name="district" class="form-control" value="Bengaluru Urban">
+                                </div>
+                            </div>
+                            
+                            <div class="form-grid-2">
+                                <div class="form-group">
+                                    <label class="form-label">Domicile State (Permanent Native State) *</label>
+                                    <select id="el-domicile" name="domicile_state" class="form-control">
+                                        <option value="Karnataka" selected>Karnataka</option>
+                                        <option value="Maharashtra">Maharashtra</option>
+                                        <option value="Tamil Nadu">Tamil Nadu</option>
+                                        <option value="Kerala">Kerala</option>
+                                        <option value="Andhra Pradesh">Andhra Pradesh</option>
+                                        <option value="Telangana">Telangana</option>
+                                        <option value="West Bengal">West Bengal</option>
+                                        <option value="Uttar Pradesh">Uttar Pradesh</option>
+                                        <option value="Bihar">Bihar</option>
+                                        <option value="Gujarat">Gujarat</option>
+                                        <option value="Rajasthan">Rajasthan</option>
+                                        <option value="Delhi">Delhi</option>
+                                        <option value="Punjab">Punjab</option>
+                                        <option value="Odisha">Odisha</option>
+                                        <option value="Madhya Pradesh">Madhya Pradesh</option>
+                                        <option value="Assam">Assam</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Highest Completed Qualification</label>
+                                    <select id="el-qualification" name="qualification" class="form-control">
+                                        <option value="PUC / 12th Passed" selected>PUC / 12th Standard Passed</option>
+                                        <option value="SSLC / 10th Passed">SSLC / 10th Standard Passed</option>
+                                        <option value="Diploma Passed">Polytechnic Diploma</option>
+                                        <option value="Bachelor Degree Passed">Undergraduate Degree Passed</option>
+                                        <option value="Master Degree Passed">Master's Degree Passed</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-grid-3">
+                                <div class="form-group">
+                                    <label class="form-label">Current Education Level *</label>
+                                    <select id="el-level" name="education_level" class="form-control">
+                                        <option value="Undergraduate" selected>Undergraduate (UG)</option>
+                                        <option value="Engineering">Engineering (B.Tech / B.E)</option>
+                                        <option value="Medical">Medical (MBBS / BDS / AYUSH)</option>
+                                        <option value="PUC">PUC / 11th / 12th</option>
+                                        <option value="School">School (Class 1 to 10)</option>
+                                        <option value="Diploma">Polytechnic / Diploma</option>
+                                        <option value="Postgraduate">Postgraduate (PG)</option>
+                                        <option value="PhD">PhD / Research Scholar</option>
+                                        <option value="Vocational">Vocational / ITI</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Current Course / Stream *</label>
+                                    <input type="text" id="el-course" name="course" class="form-control" value="B.Tech in Computer Science">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Year of Study</label>
+                                    <select id="el-year" name="year_of_study" class="form-control">
+                                        <option value="1st Year">1st Year / Sem 1-2</option>
+                                        <option value="2nd Year">2nd Year / Sem 3-4</option>
+                                        <option value="3rd Year" selected>3rd Year / Sem 5-6</option>
+                                        <option value="4th Year">4th Year / Sem 7-8</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-grid-2">
+                                <div class="form-group">
+                                    <label class="form-label">School / College / University Name</label>
+                                    <input type="text" id="el-institution" name="institution_name" class="form-control" value="RV College of Engineering">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Institution Type *</label>
+                                    <select id="el-inst-type" name="institution_type" class="form-control">
+                                        <option value="Government-Aided" selected>Government-Aided</option>
+                                        <option value="Government">Government / Public Institution</option>
+                                        <option value="Private">Private Autonomous / Recognized</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px;">
+                                <button type="button" onclick="submitEligibilityChecker(event)" class="btn btn-secondary check-eligibility-btn" style="font-weight: 600;">
+                                    🎯 Check Eligibility
+                                </button>
+                                <button type="button" onclick="nextWizardStep(1)" class="btn btn-primary">Next: Financial Details →</button>
+                            </div>
+                        </div>
+
+                        <!-- STEP 2: FINANCIAL DETAILS -->
+                        <div id="wizard-step-2" class="wizard-step-content" style="display: none;">
+                            <h4 style="font-size: 18px; margin-bottom: 16px; color: #1e3a8a;">Step 2: Financial Background</h4>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Annual Family Gross Income (in ₹) *</label>
+                                <input type="number" id="el-income" name="annual_income" class="form-control" value="200000" min="0" step="10000">
+                                <span style="font-size: 12px; color: #64748b;">Annual total income of all earning family members combined.</span>
+                            </div>
+                            
+                            <div class="form-grid-2">
+                                <div class="form-group">
+                                    <label class="form-label">Do you possess a valid Income Certificate? *</label>
+                                    <select id="el-income-cert" name="income_cert_available" class="form-control">
+                                        <option value="Yes" selected>Yes, have valid certificate</option>
+                                        <option value="In Progress">Applied / In Progress</option>
+                                        <option value="No">No certificate yet</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Economic Background</label>
+                                    <select id="el-financial-bg" name="financial_background" class="form-control">
+                                        <option value="Low Income" selected>Low Income (<= ₹2.5 Lakh)</option>
+                                        <option value="BPL">Below Poverty Line (BPL / Antyodaya)</option>
+                                        <option value="EWS">Economically Weaker Section (EWS)</option>
+                                        <option value="Middle Income">Middle Income (₹2.5L to ₹8L)</option>
+                                        <option value="Higher Income">Above ₹8 Lakh</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 24px;">
+                                <button type="button" onclick="prevWizardStep(2)" class="btn btn-outline">← Back</button>
+                                <div style="display: flex; gap: 10px;">
+                                    <button type="button" onclick="submitEligibilityChecker(event)" class="btn btn-secondary check-eligibility-btn" style="font-weight: 600;">
+                                        🎯 Check Eligibility
+                                    </button>
+                                    <button type="button" onclick="nextWizardStep(2)" class="btn btn-primary">Next: Social Category →</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- STEP 3: SOCIAL CATEGORY & RESERVATION -->
+                        <div id="wizard-step-3" class="wizard-step-content" style="display: none;">
+                            <h4 style="font-size: 18px; margin-bottom: 16px; color: #1e3a8a;">Step 3: Social Category & Background</h4>
+                            
+                            <div class="form-grid-2">
+                                <div class="form-group">
+                                    <label class="form-label">Social Category / Reservation *</label>
+                                    <select id="el-category" name="category" class="form-control">
+                                        <option value="OBC" selected>OBC (Other Backward Classes)</option>
+                                        <option value="SC">SC (Scheduled Caste)</option>
+                                        <option value="ST">ST (Scheduled Tribe)</option>
+                                        <option value="EWS">EWS (Economically Weaker Section)</option>
+                                        <option value="General">General Category</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Belong to Notified Religious Minority? *</label>
+                                    <select id="el-minority" name="minority_status" onchange="toggleMinorityFields(this.value)" class="form-control">
+                                        <option value="No" selected>No</option>
+                                        <option value="Yes">Yes (Muslim, Christian, Sikh, Jain, Buddhist, Parsi)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div id="minority-conditional-fields" style="display: none;">
+                                <div class="form-group">
+                                    <label class="form-label">Minority Religious Community</label>
+                                    <select id="el-minority-comm" name="minority_community" class="form-control">
+                                        <option value="Muslim">Muslim</option>
+                                        <option value="Christian">Christian</option>
+                                        <option value="Sikh">Sikh</option>
+                                        <option value="Jain">Jain</option>
+                                        <option value="Buddhist">Buddhist</option>
+                                        <option value="Parsi">Parsi</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-grid-2">
+                                <div class="form-group">
+                                    <label class="form-label">Do you have a Benchmark Disability? *</label>
+                                    <select id="el-disability" name="disability_status" onchange="toggleDisabilityFields(this.value)" class="form-control">
+                                        <option value="No" selected>No</option>
+                                        <option value="Yes">Yes (Physically Challenged / Differently Abled)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Special Social Beneficiary Category</label>
+                                    <select id="el-special-cat" name="special_category" class="form-control">
+                                        <option value="None" selected>None</option>
+                                        <option value="Single Parent">Single Parent Dependent Child</option>
+                                        <option value="Orphan">Orphan / Loss of Both Parents</option>
+                                        <option value="Rural Background">Rural Area Resident</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div id="disability-conditional-fields" style="display: none;">
+                                <div class="form-group">
+                                    <label class="form-label">Percentage of Disability (Minimum 40% for Government Schemes)</label>
+                                    <input type="number" id="el-disability-pct" name="disability_percentage" class="form-control" placeholder="e.g. 45" min="0" max="100">
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 24px;">
+                                <button type="button" onclick="prevWizardStep(3)" class="btn btn-outline">← Back</button>
+                                <div style="display: flex; gap: 10px;">
+                                    <button type="button" onclick="submitEligibilityChecker(event)" class="btn btn-secondary check-eligibility-btn" style="font-weight: 600;">
+                                        🎯 Check Eligibility
+                                    </button>
+                                    <button type="button" onclick="nextWizardStep(3)" class="btn btn-primary">Next: Academic Performance →</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- STEP 4: ACADEMIC MARKS -->
+                        <div id="wizard-step-4" class="wizard-step-content" style="display: none;">
+                            <h4 style="font-size: 18px; margin-bottom: 16px; color: #1e3a8a;">Step 4: Academic Performance & Examination Scores</h4>
+                            
+                            <div class="form-grid-2">
+                                <div class="form-group">
+                                    <label class="form-label">Score Evaluation Format *</label>
+                                    <select id="el-score-type" name="score_type" class="form-control">
+                                        <option value="Percentage" selected>Percentage (%)</option>
+                                        <option value="CGPA">CGPA (10-Point Scale)</option>
+                                        <option value="Percentile">Percentile</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Previous Examination Score *</label>
+                                    <input type="number" id="el-score" name="academic_score" class="form-control" value="84.5" step="0.1">
+                                    <span style="font-size: 12px; color: #64748b;">e.g. 84.5 if percentage, or 8.9 if CGPA</span>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Any Active Academic Backlogs / Arrears?</label>
+                                <select id="el-backlogs" name="backlogs" class="form-control">
+                                    <option value="0" selected>0 (All cleared in regular attempt)</option>
+                                    <option value="1">1 active backlog</option>
+                                    <option value="2">2 or more active backlogs</option>
+                                </select>
+                            </div>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 24px;">
+                                <button type="button" onclick="prevWizardStep(4)" class="btn btn-outline">← Back</button>
+                                <div style="display: flex; gap: 10px;">
+                                    <button type="button" onclick="submitEligibilityChecker(event)" class="btn btn-secondary check-eligibility-btn" style="font-weight: 600;">
+                                        🎯 Check Eligibility
+                                    </button>
+                                    <button type="button" onclick="nextWizardStep(4)" class="btn btn-primary">Next: Defence & Special Schemes →</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- STEP 5: ARMY & DEFENCE BACKGROUND & ACHIEVEMENTS -->
+                        <div id="wizard-step-5" class="wizard-step-content" style="display: none;">
+                            <h4 style="font-size: 18px; margin-bottom: 16px; color: #1e3a8a;">Step 5: Army & Defence Welfare Background</h4>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Are you related to Indian Defence / Paramilitary personnel? *</label>
+                                <div style="display: flex; gap: 24px; margin-top: 6px;">
+                                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                        <input type="radio" name="el-is-defence" value="0" checked onchange="toggleDefenceFields('0')">
+                                        No, not related
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                        <input type="radio" name="el-is-defence" value="1" onchange="toggleDefenceFields('1')">
+                                        Yes, related to Defence Personnel
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <!-- Conditional Defence Fields -->
+                            <div id="defence-conditional-fields" style="display: none; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: var(--radius-md); padding: 18px; margin-bottom: 20px;">
+                                <span class="badge badge-mint" style="margin-bottom: 10px;">🎖️ Defence Schemes (PMSS, AWES, KSB)</span>
+                                
+                                <div class="form-grid-2">
+                                    <div class="form-group">
+                                        <label class="form-label">Defence Service Branch *</label>
+                                        <select id="el-defence-service" name="defence_service" class="form-control">
+                                            <option value="Indian Army">Indian Army</option>
+                                            <option value="Indian Navy">Indian Navy</option>
+                                            <option value="Indian Air Force">Indian Air Force</option>
+                                            <option value="Indian Coast Guard">Indian Coast Guard</option>
+                                            <option value="Assam Rifles">Assam Rifles</option>
+                                            <option value="Central Paramilitary (BSF, CRPF, CISF, ITBP, SSB)">Central Paramilitary (BSF, CRPF, CISF, ITBP)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Your Relationship with Personnel *</label>
+                                        <select id="el-defence-rel" name="defence_relationship" class="form-control">
+                                            <option value="Son">Son</option>
+                                            <option value="Daughter">Daughter</option>
+                                            <option value="Wife">Wife</option>
+                                            <option value="Widow">Widow</option>
+                                            <option value="Self">Self (Ex-Serviceman)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-grid-2">
+                                    <div class="form-group">
+                                        <label class="form-label">Service Status *</label>
+                                        <select id="el-defence-status" name="defence_status" class="form-control">
+                                            <option value="Ex-serviceman">Retired / Ex-serviceman</option>
+                                            <option value="Currently Serving">Currently Serving</option>
+                                            <option value="Deceased in Service">Deceased in Service / Battle Casualty</option>
+                                            <option value="Disabled in Action">Disabled in Action</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Rank of Personnel</label>
+                                        <input type="text" id="el-defence-rank" name="defence_rank" class="form-control" placeholder="e.g. Havildar, Subedar, Sergeant, Naik">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Sports Achievements (If Any)</label>
+                                <select id="el-sports" name="sports_achievement" class="form-control">
+                                    <option value="None" selected>None / School Level</option>
+                                    <option value="District">District Level Participant / Medalist</option>
+                                    <option value="State">State Level Medalist / Participant</option>
+                                    <option value="National">National Championship / Khelo India Participant</option>
+                                </select>
+                            </div>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 24px;">
+                                <button type="button" onclick="prevWizardStep(5)" class="btn btn-outline">← Back</button>
+                                <button type="button" id="btn-submit-eligibility" onclick="submitEligibilityChecker(event)" class="btn btn-primary btn-lg check-eligibility-btn" style="font-weight: 700;">
+                                    🎯 Check Eligibility Now 🚀
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Matching Results Container -->
+                <div id="eligibility-results-container" style="display: none;">
+                    <!-- Dynamically rendered by renderEligibilityResults() in app.js -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- =========================================================================
+         VIEW 4: PERSONALIZED STUDENT DASHBOARD
+         ========================================================================= -->
+    <main id="view-dashboard" class="view-container" style="display: none;">
+        <!-- Dynamically rendered by loadStudentDashboard() in app.js -->
+    </main>
+
+    <!-- =========================================================================
+         VIEW 5: ADMINISTRATOR DASHBOARD
+         ========================================================================= -->
+    <main id="view-admin" class="view-container" style="display: none;">
+        <!-- Dynamically rendered by loadAdminDashboard() in app.js -->
+    </main>
+
+    <!-- =========================================================================
+         VIEW 6: ABOUT US
+         ========================================================================= -->
+    <main id="view-about" class="view-container" style="display: none;">
+        <div class="container" style="padding-top: 48px; padding-bottom: 60px; max-width: 850px;">
+            <div style="text-align: center; margin-bottom: 40px;">
+                <span class="badge badge-lavender" style="font-size: 13px; margin-bottom: 8px;">Our Mission</span>
+                <h2 style="font-size: 34px; font-weight: 800; color: var(--dark-navy);">About IKYA SCHOLARS</h2>
+                <p style="font-size: 16px; color: #475569; margin-top: 8px;">
+                    One Platform. 200+ Scholarships. Countless Opportunities.
+                </p>
+            </div>
+            
+            <div class="card" style="padding: 36px; margin-bottom: 24px; line-height: 1.8;">
+                <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 12px; color: #1e3a8a;">Centralized & Accessible to Every Student</h3>
+                <p style="color: #334155; margin-bottom: 18px;">
+                    IKYA SCHOLARS was established with the vision of eliminating financial barriers to education. Millions of deserving Indian students miss out on scholarships simply because information is scattered across fragmented websites, complex eligibility conditions are hard to decipher, and deadlines lapse unnoticed.
+                </p>
+                <p style="color: #334155; margin-bottom: 18px;">
+                    Our platform brings together over <strong>200 genuine scholarship opportunities</strong> from government ministries, state welfare departments, corporate foundations, and defence organizations into a single, modern, accessible home.
+                </p>
+                
+                <h3 style="font-size: 20px; font-weight: 700; margin-top: 24px; margin-bottom: 12px; color: #1e3a8a;">Core Principles</h3>
+                <ul style="margin-left: 20px; color: #334155;">
+                    <li style="margin-bottom: 8px;"><strong>Not restricted to any single background:</strong> We support primary, middle, high school, SSLC, PUC, diploma, undergraduate, postgraduate, engineering, medical, arts, commerce, polytechnic, and PhD scholars.</li>
+                    <li style="margin-bottom: 8px;"><strong>Transparency First:</strong> When you are ineligible for a scheme, we explain the <em>exact reason</em> rather than leaving you in the dark.</li>
+                    <li style="margin-bottom: 8px;"><strong>Data Security:</strong> Your documents in the IKYA Vault are strictly private and never sold or shared with third parties.</li>
+                    <li style="margin-bottom: 8px;"><strong>Verified Links Only:</strong> Every "Apply Now" button navigates directly to authentic government or foundation portals.</li>
+                </ul>
+            </div>
+            
+            <div style="text-align: center;">
+                <button onclick="navigateTo('eligibility')" class="btn btn-primary btn-lg">Check Your Eligibility Today 🎯</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- =========================================================================
+         VIEW 7: CONTACT SUPPORT
+         ========================================================================= -->
+    <main id="view-contact" class="view-container" style="display: none;">
+        <div class="container" style="padding-top: 48px; padding-bottom: 60px; max-width: 800px;">
+            <div style="text-align: center; margin-bottom: 36px;">
+                <span class="badge badge-mint" style="font-size: 13px; margin-bottom: 8px;">Support Center</span>
+                <h2 style="font-size: 32px; font-weight: 800; color: var(--dark-navy);">Contact & Student Assistance</h2>
+                <p style="color: #64748b; font-size: 15px;">Need help finding a scholarship or checking your eligibility? We're here for you.</p>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 36px;">
+                <div class="card">
+                    <div style="font-size: 28px; margin-bottom: 8px;">📞</div>
+                    <h4 style="font-size: 16px; font-weight: 700;">Student Helpline</h4>
+                    <p style="font-size: 13.5px; color: #64748b; margin: 4px 0;">Monday to Saturday, 9:00 AM – 6:00 PM</p>
+                    <div style="font-size: 15px; font-weight: 700; color: #1e3a8a; margin-top: 8px;">1800-425-IKYA (Toll Free)</div>
+                </div>
+                
+                <div class="card">
+                    <div style="font-size: 28px; margin-bottom: 8px;">✉️</div>
+                    <h4 style="font-size: 16px; font-weight: 700;">Email Support</h4>
+                    <p style="font-size: 13.5px; color: #64748b; margin: 4px 0;">Expect a reply within 24 business hours</p>
+                    <div style="font-size: 15px; font-weight: 700; color: #1e3a8a; margin-top: 8px;">support@ikyascholars.org</div>
+                </div>
+            </div>
+            
+            <!-- Quick Inquiry Form -->
+            <div class="card" style="padding: 28px;">
+                <h4 style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">Send us an Inquiry</h4>
+                <form onsubmit="event.preventDefault(); showToast('Inquiry sent! Our support team will assist you shortly.', 'success'); this.reset();">
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-control" required placeholder="Your name">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">10-Digit Mobile Number</label>
+                            <input type="tel" class="form-control" required placeholder="98XXXXXXXX">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Message / Question</label>
+                        <textarea class="form-control" rows="4" required placeholder="Describe your query or what assistance you need..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Send Inquiry 🚀</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer style="background: #ffffff; border-top: 1px solid var(--border-subtle); padding: 48px 0 24px 0; margin-top: 40px;">
+        <div class="container">
+            <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 32px; margin-bottom: 32px;">
+                <div>
+                    <div class="brand" style="margin-bottom: 12px;">
+                        <div class="brand-logo-icon">IS</div>
+                        <div class="brand-text">
+                            <h1>IKYA SCHOLARS</h1>
+                            <span>One Platform. 200+ Scholarships.</span>
+                        </div>
+                    </div>
+                    <p style="font-size: 13.5px; color: #64748b; max-width: 320px; line-height: 1.6;">
+                        Connecting school, diploma, college, professional and research scholars with genuine national, state, private, and defence educational opportunities.
+                    </p>
+                </div>
+                
+                <div>
+                    <h5 style="font-size: 14px; font-weight: 700; color: var(--dark-navy); margin-bottom: 12px;">Navigation</h5>
+                    <ul style="list-style: none; font-size: 13.5px; line-height: 2;">
+                        <li><a href="#home" onclick="navigateTo('home')">Home</a></li>
+                        <li><a href="#scholarships" onclick="navigateTo('scholarships')">Scholarships Directory</a></li>
+                        <li><a href="#eligibility" onclick="navigateTo('eligibility')">Smart Eligibility Checker</a></li>
+                        <li><a href="#about" onclick="navigateTo('about')">About Us</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h5 style="font-size: 14px; font-weight: 700; color: var(--dark-navy); margin-bottom: 12px;">Categories</h5>
+                    <ul style="list-style: none; font-size: 13.5px; line-height: 2;">
+                        <li><a href="javascript:void(0)" onclick="navigateTo('scholarships'); filterByCategoryPill('National Government');">NSP Government Schemes</a></li>
+                        <li><a href="javascript:void(0)" onclick="navigateTo('scholarships'); filterByCategoryPill('State Government');">State Scholarship Portals</a></li>
+                        <li><a href="javascript:void(0)" onclick="navigateTo('scholarships'); filterByCategoryPill('Defence Welfare');">Defence & Army Welfare</a></li>
+                        <li><a href="javascript:void(0)" onclick="navigateTo('scholarships'); filterByCategoryPill('Girls Education');">Girls & Women Education</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h5 style="font-size: 14px; font-weight: 700; color: var(--dark-navy); margin-bottom: 12px;">Transparency</h5>
+                    <ul style="list-style: none; font-size: 13.5px; line-height: 2;">
+                        <li><a href="javascript:void(0)" onclick="openFeedbackModal()">Share Student Feedback</a></li>
+                        <li><a href="#contact" onclick="navigateTo('contact')">Report Outdated Link</a></li>
+                        <li><span style="color: #64748b;">Free & Secure Access</span></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div style="border-top: 1px solid var(--border-subtle); padding-top: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 12.5px; color: #64748b;">
+                <div>
+                    © 2026 IKYA SCHOLARS. All rights reserved.
+                </div>
+                <div>
+                    Designed with soft pastel aesthetics (#DCEBFA, #EAE4F8, #FAFBFD, #789BCB, #DDF3E4, #26344A).
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL CONTAINER (FOR POPUPS, AUTH, DETAILS, CHECKLISTS) -->
+    <div id="modal-container"></div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- MAIN JAVASCRIPT APPLICATION -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
