@@ -2,9 +2,7 @@ Flask>=3.0.0
 Werkzeug>=3.0.0
 requests>=2.31.0
 bcrypt>=4.0.0
-<<<<<<< HEAD
+
 gunicorn
 pymongo
 python-dotenv
-=======
->>>>>>> 1a81a16635a64194359ec2909ad59d7f039a2b64
