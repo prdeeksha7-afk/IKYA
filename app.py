@@ -11,7 +11,7 @@ from config import Config
 from database import get_db, init_db
 from auth import (
     hash_password, verify_password, create_and_send_otp, 
-    verify_otp_code, seed_default_users
+    verify_otp_code, seed_default_users, normalize_mobile
 )
 from matcher import match_all_scholarships, normalize_score
 
@@ -56,7 +56,7 @@ def index():
 @app.route('/api/auth/register-otp', methods=['POST'])
 def register_otp():
     data = request.get_json() or {}
-    mobile = data.get('mobile', '').strip()
+    mobile = normalize_mobile(data.get('mobile', '').strip())
     name = data.get('name', '').strip()
     password = data.get('password', '').strip()
     
@@ -79,22 +79,48 @@ def register_otp():
     
     # Send OTP
     res = create_and_send_otp(mobile, 'register')
+    if not res.get('success'):
+        return jsonify({'success': False, 'message': res.get('message', 'Failed to send SMS OTP. Please try again.')}), 500
+        
     return jsonify({
         'success': True,
-        'message': f'Verification OTP sent to +91 {mobile}.',
-        'dev_otp': res.get('dev_otp') # Provided for instant test convenience
+        'mobile': mobile,
+        'sms_mode': res.get('sms_mode', 'mock'),
+        'message': res.get('message', f'Verification OTP sent to +91 {mobile}.'),
+        'dev_otp': res.get('dev_otp')
+    })
+
+@app.route('/api/auth/resend-otp', methods=['POST'])
+def resend_otp():
+    data = request.get_json() or {}
+    mobile = normalize_mobile(data.get('mobile', '').strip())
+    purpose = (data.get('purpose', 'register') or 'register').strip()
+    
+    if not mobile or len(mobile) != 10 or not mobile.isdigit():
+        return jsonify({'success': False, 'message': 'Invalid 10-digit mobile number.'}), 400
+        
+    res = create_and_send_otp(mobile, purpose)
+    if not res.get('success'):
+        return jsonify({'success': False, 'message': res.get('message', 'Failed to resend SMS OTP.')}), 500
+        
+    return jsonify({
+        'success': True,
+        'mobile': mobile,
+        'sms_mode': res.get('sms_mode', 'mock'),
+        'message': res.get('message', f'New OTP sent to +91 {mobile}.'),
+        'dev_otp': res.get('dev_otp')
     })
 
 @app.route('/api/auth/verify-register-otp', methods=['POST'])
 def verify_register_otp():
     data = request.get_json() or {}
-    mobile = data.get('mobile', '').strip()
+    mobile = normalize_mobile(data.get('mobile', '').strip())
     name = data.get('name', '').strip()
     password = data.get('password', '').strip()
-    otp = data.get('otp', '').strip()
+    otp = str(data.get('otp', '') or '').strip()
     
-    if not verify_otp_code(mobile, otp, 'register'):
-        return jsonify({'success': False, 'message': 'Invalid or expired OTP code. Please check and retry.'}), 400
+    if not otp or not verify_otp_code(mobile, otp, 'register'):
+        return jsonify({'success': False, 'message': 'OTP is wrong. Please fill the correct one.'}), 400
         
     pwd_hash = hash_password(password)
     conn = get_db()
@@ -143,42 +169,75 @@ def verify_register_otp():
 @app.route('/api/auth/login', methods=['POST'])
 def login():
     data = request.get_json() or {}
-    mobile = data.get('mobile', '').strip()
-    password = data.get('password', '').strip()
+    name = (data.get('name') or '').strip()
+    mobile = normalize_mobile(data.get('mobile', '').strip()) if data.get('mobile') else ''
+    password = (data.get('password') or '').strip()
     
-    if not mobile or not password:
-        return jsonify({'success': False, 'message': 'Please provide mobile number and password.'}), 400
+    if (not name and not mobile) or not password:
+        return jsonify({'success': False, 'message': 'Please enter your registered name and password.'}), 400
         
     conn = get_db()
     cursor = conn.cursor()
-    cursor.execute("SELECT id, mobile, password_hash, name, role FROM users WHERE mobile = ?", (mobile,))
-    user = cursor.fetchone()
+    candidates = []
+    if name:
+        cursor.execute(
+            "SELECT id, mobile, password_hash, name, role FROM users WHERE LOWER(TRIM(name)) = LOWER(TRIM(?))",
+            (name,)
+        )
+        candidates = cursor.fetchall()
+        # Fallback: in case the user typed their mobile number in the name field
+        if not candidates and name.isdigit():
+            cursor.execute(
+                "SELECT id, mobile, password_hash, name, role FROM users WHERE mobile = ?",
+                (normalize_mobile(name),)
+            )
+            candidates = cursor.fetchall()
+    elif mobile:
+        cursor.execute(
+            "SELECT id, mobile, password_hash, name, role FROM users WHERE mobile = ?",
+            (mobile,)
+        )
+        candidates = cursor.fetchall()
+        
+    matched_user = None
+    for row in candidates:
+        if verify_password(row['password_hash'], password):
+            matched_user = row
+            break
+            
+    if not matched_user:
+        conn.close()
+        return jsonify({'success': False, 'message': 'Invalid name or password. Please check and try again.'}), 400
+        
+    cursor.execute("UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE id = ?", (matched_user['id'],))
+    conn.commit()
     conn.close()
     
-    if not user or not verify_password(user['password_hash'], password):
-        return jsonify({'success': False, 'message': 'Invalid mobile number or password.'}), 400
-        
-    # Trigger 2FA OTP for genuine security
-    res = create_and_send_otp(mobile, 'login')
+    # Direct portal login (OTP is required only during registration)
+    session['user_id'] = matched_user['id']
+    session['mobile'] = matched_user['mobile']
+    session['name'] = matched_user['name']
+    session['role'] = matched_user['role']
     
     return jsonify({
         'success': True,
-        'otp_sent': True,
-        'mobile': mobile,
-        'role': user['role'],
-        'name': user['name'],
-        'message': f'Login OTP sent to +91 {mobile}.',
-        'dev_otp': res.get('dev_otp')
+        'message': f"Welcome back, {matched_user['name']}!",
+        'user': {
+            'id': matched_user['id'],
+            'mobile': matched_user['mobile'],
+            'name': matched_user['name'],
+            'role': matched_user['role']
+        }
     })
 
 @app.route('/api/auth/verify-login-otp', methods=['POST'])
 def verify_login_otp():
     data = request.get_json() or {}
-    mobile = data.get('mobile', '').strip()
-    otp = data.get('otp', '').strip()
+    mobile = normalize_mobile(data.get('mobile', '').strip())
+    otp = str(data.get('otp', '') or '').strip()
     
-    if not verify_otp_code(mobile, otp, 'login'):
-        return jsonify({'success': False, 'message': 'Invalid or expired OTP code.'}), 400
+    if not otp or not verify_otp_code(mobile, otp, 'login'):
+        return jsonify({'success': False, 'message': 'OTP is wrong. Please fill the correct one.'}), 400
         
     conn = get_db()
     cursor = conn.cursor()
@@ -212,7 +271,7 @@ def verify_login_otp():
 @app.route('/api/auth/forgot-password-otp', methods=['POST'])
 def forgot_password_otp():
     data = request.get_json() or {}
-    mobile = data.get('mobile', '').strip()
+    mobile = normalize_mobile(data.get('mobile', '').strip())
     
     conn = get_db()
     cursor = conn.cursor()
@@ -224,24 +283,29 @@ def forgot_password_otp():
         return jsonify({'success': False, 'message': 'No registered account found with this mobile number.'}), 404
         
     res = create_and_send_otp(mobile, 'reset_password')
+    if not res.get('success'):
+        return jsonify({'success': False, 'message': res.get('message', 'Failed to send reset OTP.')}), 500
+        
     return jsonify({
         'success': True,
-        'message': f'Password reset OTP sent to +91 {mobile}.',
+        'mobile': mobile,
+        'sms_mode': res.get('sms_mode', 'mock'),
+        'message': res.get('message', f'Password reset OTP sent to +91 {mobile}.'),
         'dev_otp': res.get('dev_otp')
     })
 
 @app.route('/api/auth/reset-password', methods=['POST'])
 def reset_password():
     data = request.get_json() or {}
-    mobile = data.get('mobile', '').strip()
-    otp = data.get('otp', '').strip()
+    mobile = normalize_mobile(data.get('mobile', '').strip())
+    otp = str(data.get('otp', '') or '').strip()
     new_password = data.get('new_password', '').strip()
     
     if len(new_password) < 6:
         return jsonify({'success': False, 'message': 'New password must be at least 6 characters long.'}), 400
         
-    if not verify_otp_code(mobile, otp, 'reset_password'):
-        return jsonify({'success': False, 'message': 'Invalid or expired OTP.'}), 400
+    if not otp or not verify_otp_code(mobile, otp, 'reset_password'):
+        return jsonify({'success': False, 'message': 'OTP is wrong. Please fill the correct one.'}), 400
         
     pwd_hash = hash_password(new_password)
     conn = get_db()
@@ -250,7 +314,7 @@ def reset_password():
     conn.commit()
     conn.close()
     
-    return jsonify({'success': True, 'message': 'Password has been successfully reset. Please login with your new password.'})
+    return jsonify({'success': True, 'message': 'Password has been successfully reset. Please login with your name and new password.'})
 
 @app.route('/api/auth/me', methods=['GET'])
 def get_current_user():

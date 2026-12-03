@@ -19,27 +19,27 @@ const AppState = {
         name: '',
         dob: '',
         age: 20,
-        gender: 'Male',
-        state: 'Karnataka',
-        district: 'Bengaluru Urban',
-        domicile_state: 'Karnataka',
+        gender: '',
+        state: '',
+        district: '',
+        domicile_state: '',
         qualification: 'PUC / 12th Passed',
-        education_level: 'Undergraduate',
-        course: 'B.Tech in Computer Science',
+        education_level: '',
+        course: '',
         year_of_study: '1st Year',
-        institution_name: 'RV College of Engineering',
+        institution_name: '',
         institution_type: 'Government-Aided',
-        annual_income: 200000,
+        annual_income: null,
         income_cert_available: 'Yes',
         financial_background: 'Low Income',
-        category: 'OBC',
+        category: '',
         minority_status: 'No',
         minority_community: 'None',
         disability_status: 'No',
         disability_percentage: 0,
         special_category: 'None',
         score_type: 'Percentage',
-        academic_score: 82.0,
+        academic_score: null,
         backlogs: 0,
         is_defence_related: 0,
         defence_service: '',
@@ -103,7 +103,7 @@ const DOCUMENT_DESCRIPTIONS = {
 // =========================================================================
 // TOAST NOTIFICATION UTILITY
 // =========================================================================
-function showToast(message, type = 'info', devOtp = null) {
+function showToast(message, type = 'info') {
     const container = document.getElementById('toast-container');
     if (!container) return;
     
@@ -114,13 +114,7 @@ function showToast(message, type = 'info', devOtp = null) {
     if (type === 'success') icon = '✅';
     if (type === 'error') icon = '⚠️';
     
-    let content = `<span>${icon}</span> <div><strong>${message}</strong>`;
-    if (devOtp) {
-        content += `<div style="margin-top: 4px; font-size: 12px; background: #fef08a; color: #854d0e; padding: 2px 8px; border-radius: 4px; display: inline-block;">🔑 Instant Test OTP: <strong>${devOtp}</strong></div>`;
-    }
-    content += `</div>`;
-    
-    toast.innerHTML = content;
+    toast.innerHTML = `<span>${icon}</span> <div><strong>${message}</strong></div>`;
     container.appendChild(toast);
     
     setTimeout(() => {
@@ -217,9 +211,16 @@ async function checkAuthStatus() {
         if (data.authenticated) {
             AppState.user = data.user;
             if (data.profile) {
-                // Populate eligibility defaults from student profile
-                Object.assign(AppState.eligibilityForm, data.profile);
+                Object.keys(data.profile).forEach(k => {
+                    if (data.profile[k] !== null && data.profile[k] !== undefined && data.profile[k] !== '') {
+                        AppState.eligibilityForm[k] = data.profile[k];
+                    }
+                });
             }
+            if (data.user.name && !AppState.eligibilityForm.name) {
+                AppState.eligibilityForm.name = data.user.name;
+            }
+            populateEligibilityFormFromProfile(AppState.eligibilityForm);
             updateNavbarForUser(data.user, data.unread_notifications || 0);
         } else {
             AppState.user = null;
@@ -572,7 +573,54 @@ function createScholarshipCard(sch, extraMatchBadge = null) {
 // =========================================================================
 // VIEW: SMART ELIGIBILITY CHECKER (MAIN FLAGSHIP FEATURE)
 // =========================================================================
+function populateEligibilityFormFromProfile(profile) {
+    if (!profile) return;
+    const map = [
+        ['el-name', profile.name],
+        ['el-dob', profile.dob],
+        ['el-gender', profile.gender],
+        ['el-state', profile.state],
+        ['el-district', profile.district],
+        ['el-domicile', profile.domicile_state],
+        ['el-qualification', profile.qualification],
+        ['el-level', profile.education_level],
+        ['el-course', profile.course],
+        ['el-year', profile.year_of_study],
+        ['el-institution', profile.institution_name],
+        ['el-inst-type', profile.institution_type],
+        ['el-income', profile.annual_income],
+        ['el-income-cert', profile.income_cert_available],
+        ['el-financial-bg', profile.financial_background],
+        ['el-category', profile.category],
+        ['el-minority', profile.minority_status],
+        ['el-minority-comm', profile.minority_community],
+        ['el-disability', profile.disability_status],
+        ['el-disability-pct', profile.disability_percentage],
+        ['el-special-cat', profile.special_category],
+        ['el-score-type', profile.score_type],
+        ['el-score', profile.academic_score],
+        ['el-backlogs', profile.backlogs],
+        ['el-sports', profile.sports_achievement]
+    ];
+    map.forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el && (el.value === '' || el.value === null) && val !== null && val !== undefined && val !== '') {
+            el.value = val;
+        }
+    });
+    if (profile.minority_status === 'Yes') toggleMinorityFields('Yes');
+    if (profile.disability_status === 'Yes') toggleDisabilityFields('Yes');
+    if (parseInt(profile.is_defence_related || 0) === 1) {
+        const defYes = document.querySelector('input[name="el-is-defence"][value="1"]');
+        if (defYes) {
+            defYes.checked = true;
+            toggleDefenceFields('1');
+        }
+    }
+}
+
 function renderEligibilityPage() {
+    populateEligibilityFormFromProfile(AppState.eligibilityForm);
     renderWizardStep(AppState.currentWizardStep);
 }
 
@@ -642,114 +690,80 @@ async function submitEligibilityChecker(event) {
         navigateTo('eligibility');
     }
     
-    // Helper to safely get value by ID or Name
+    // Helper to safely get value strictly from form elements
     const getVal = (id, nameFallback) => {
         const el = document.getElementById(id) || (nameFallback ? document.querySelector(`[name="${nameFallback}"]`) : null);
-        return el ? el.value : undefined;
+        return el ? el.value : '';
     };
     
-    // Gather form values
-    const form = Object.assign({}, AppState.eligibilityForm);
+    // Validate required fields across the 5 steps so results strictly match user-filled details
+    const requiredChecks = [
+        { id: 'el-name', step: 1, label: 'Full Name' },
+        { id: 'el-gender', step: 1, label: 'Gender' },
+        { id: 'el-state', step: 1, label: 'State of Residence' },
+        { id: 'el-level', step: 1, label: 'Current Education Level' },
+        { id: 'el-course', step: 1, label: 'Current Course / Stream' },
+        { id: 'el-income', step: 2, label: 'Annual Family Gross Income' },
+        { id: 'el-category', step: 3, label: 'Social Category / Reservation' },
+        { id: 'el-score', step: 4, label: 'Previous Examination Score' }
+    ];
     
-    const nameVal = getVal('el-name', 'name');
-    if (nameVal !== undefined && nameVal.trim() !== '') form.name = nameVal.trim();
-    
-    const dobVal = getVal('el-dob', 'dob');
-    if (dobVal) form.dob = dobVal;
-    
-    const genderVal = getVal('el-gender', 'gender');
-    if (genderVal) form.gender = genderVal;
-    
-    const stateVal = getVal('el-state', 'state');
-    if (stateVal) form.state = stateVal;
-    
-    const distVal = getVal('el-district', 'district');
-    if (distVal !== undefined) form.district = distVal;
-    
-    const domVal = getVal('el-domicile', 'domicile_state');
-    if (domVal) form.domicile_state = domVal;
-    else if (form.state) form.domicile_state = form.state;
-    
-    const qualVal = getVal('el-qualification', 'qualification');
-    if (qualVal) form.qualification = qualVal;
-    
-    const levelVal = getVal('el-level', 'education_level');
-    if (levelVal) form.education_level = levelVal;
-    
-    const courseVal = getVal('el-course', 'course');
-    if (courseVal !== undefined && courseVal.trim() !== '') form.course = courseVal.trim();
-    
-    const yearVal = getVal('el-year', 'year_of_study');
-    if (yearVal) form.year_of_study = yearVal;
-    
-    const instVal = getVal('el-institution', 'institution_name');
-    if (instVal !== undefined) form.institution_name = instVal;
-    
-    const instTypeVal = getVal('el-inst-type', 'institution_type');
-    if (instTypeVal) form.institution_type = instTypeVal;
-    
-    // Income parsing (sanitized)
-    const incomeRaw = getVal('el-income', 'annual_income') || getVal('el-income', 'income');
-    if (incomeRaw !== undefined && incomeRaw !== null && incomeRaw !== '') {
-        const cleanInc = String(incomeRaw).replace(/[^0-9.]/g, '');
-        form.annual_income = cleanInc !== '' ? parseFloat(cleanInc) : form.annual_income;
+    for (const check of requiredChecks) {
+        const val = String(getVal(check.id) || '').trim();
+        if (val === '') {
+            renderWizardStep(check.step);
+            const targetEl = document.getElementById(check.id);
+            if (targetEl) {
+                targetEl.focus();
+                targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            showToast(`Please fill in "${check.label}" (Step ${check.step}) to see accurate matching scholarships.`, 'error');
+            return;
+        }
     }
     
-    const incCertVal = getVal('el-income-cert', 'income_cert_available');
-    if (incCertVal) form.income_cert_available = incCertVal;
-    
-    const finBgVal = getVal('el-financial-bg', 'financial_background');
-    if (finBgVal) form.financial_background = finBgVal;
-    
-    // Category & reservation
-    const catVal = getVal('el-category', 'category');
-    if (catVal) form.category = catVal;
-    
-    const minVal = getVal('el-minority', 'minority_status');
-    if (minVal) form.minority_status = minVal;
-    
-    const minCommVal = getVal('el-minority-comm', 'minority_community');
-    if (minCommVal) form.minority_community = minCommVal;
-    
-    const disVal = getVal('el-disability', 'disability_status');
-    if (disVal) form.disability_status = disVal;
-    
-    const disPctRaw = getVal('el-disability-pct', 'disability_percentage');
-    if (disPctRaw !== undefined && disPctRaw !== '') {
-        const cleanDis = String(disPctRaw).replace(/[^0-9.]/g, '');
-        form.disability_percentage = cleanDis !== '' ? parseFloat(cleanDis) : 0;
-    }
-    
-    const specCatVal = getVal('el-special-cat', 'special_category');
-    if (specCatVal) form.special_category = specCatVal;
-    
-    // Academic score
-    const scoreTypeVal = getVal('el-score-type', 'score_type');
-    if (scoreTypeVal) form.score_type = scoreTypeVal;
-    
-    const scoreRaw = getVal('el-score', 'academic_score') || getVal('el-score', 'marks');
-    if (scoreRaw !== undefined && scoreRaw !== null && scoreRaw !== '') {
-        const cleanScore = String(scoreRaw).replace(/[^0-9.]/g, '');
-        form.academic_score = cleanScore !== '' ? parseFloat(cleanScore) : form.academic_score;
-    }
-    
-    const backlogsVal = getVal('el-backlogs', 'backlogs');
-    if (backlogsVal !== undefined) {
-        form.backlogs = parseInt(backlogsVal) || 0;
-    }
-    
-    // Defence
+    const stateVal = getVal('el-state', 'state').trim();
+    const domVal = getVal('el-domicile', 'domicile_state').trim() || stateVal;
+    const incomeRaw = String(getVal('el-income', 'annual_income')).replace(/[^0-9.]/g, '');
+    const scoreRaw = String(getVal('el-score', 'academic_score')).replace(/[^0-9.]/g, '');
+    const disPctRaw = String(getVal('el-disability-pct', 'disability_percentage')).replace(/[^0-9.]/g, '');
     const defRadio = document.querySelector('input[name="el-is-defence"]:checked') || document.querySelector('input[name="is_defence_related"]:checked');
-    form.is_defence_related = defRadio ? parseInt(defRadio.value) : 0;
-    if (form.is_defence_related === 1) {
-        form.defence_service = getVal('el-defence-service', 'defence_service') || '';
-        form.defence_relationship = getVal('el-defence-rel', 'defence_relationship') || '';
-        form.defence_status = getVal('el-defence-status', 'defence_status') || '';
-        form.defence_rank = getVal('el-defence-rank', 'defence_rank') || '';
-    }
+    const isDefence = defRadio ? parseInt(defRadio.value) : 0;
     
-    const sportsVal = getVal('el-sports', 'sports_achievement');
-    if (sportsVal) form.sports_achievement = sportsVal;
+    // Build payload strictly from the user's entered form details
+    const form = {
+        name: getVal('el-name', 'name').trim(),
+        dob: getVal('el-dob', 'dob').trim(),
+        age: AppState.eligibilityForm.age || 20,
+        gender: getVal('el-gender', 'gender').trim(),
+        state: stateVal,
+        district: getVal('el-district', 'district').trim(),
+        domicile_state: domVal,
+        qualification: getVal('el-qualification', 'qualification').trim(),
+        education_level: getVal('el-level', 'education_level').trim(),
+        course: getVal('el-course', 'course').trim(),
+        year_of_study: getVal('el-year', 'year_of_study').trim(),
+        institution_name: getVal('el-institution', 'institution_name').trim(),
+        institution_type: getVal('el-inst-type', 'institution_type').trim(),
+        annual_income: incomeRaw !== '' ? parseFloat(incomeRaw) : 0,
+        income_cert_available: getVal('el-income-cert', 'income_cert_available').trim() || 'Yes',
+        financial_background: getVal('el-financial-bg', 'financial_background').trim(),
+        category: getVal('el-category', 'category').trim(),
+        minority_status: getVal('el-minority', 'minority_status').trim() || 'No',
+        minority_community: getVal('el-minority', 'minority_status') === 'Yes' ? (getVal('el-minority-comm', 'minority_community').trim() || 'None') : 'None',
+        disability_status: getVal('el-disability', 'disability_status').trim() || 'No',
+        disability_percentage: getVal('el-disability', 'disability_status') === 'Yes' && disPctRaw !== '' ? parseFloat(disPctRaw) : 0,
+        special_category: getVal('el-special-cat', 'special_category').trim() || 'None',
+        score_type: getVal('el-score-type', 'score_type').trim() || 'Percentage',
+        academic_score: scoreRaw !== '' ? parseFloat(scoreRaw) : 0,
+        backlogs: parseInt(getVal('el-backlogs', 'backlogs')) || 0,
+        is_defence_related: isDefence,
+        defence_service: isDefence === 1 ? (getVal('el-defence-service', 'defence_service') || '') : '',
+        defence_relationship: isDefence === 1 ? (getVal('el-defence-rel', 'defence_relationship') || '') : '',
+        defence_status: isDefence === 1 ? (getVal('el-defence-status', 'defence_status') || '') : '',
+        defence_rank: isDefence === 1 ? (getVal('el-defence-rank', 'defence_rank') || '') : '',
+        sports_achievement: getVal('el-sports', 'sports_achievement').trim() || 'None'
+    };
     
     // Sync back to AppState
     Object.assign(AppState.eligibilityForm, form);
@@ -759,7 +773,7 @@ async function submitEligibilityChecker(event) {
     allCheckButtons.forEach(btn => {
         btn.disabled = true;
         btn.dataset.originalText = btn.innerHTML;
-        btn.innerHTML = 'Evaluating 200+ Scholarships... ⏳';
+        btn.innerHTML = 'Evaluating Scholarships... ⏳';
     });
     
     try {
@@ -777,7 +791,7 @@ async function submitEligibilityChecker(event) {
         if (data.success) {
             AppState.eligibilityResults = data.results;
             renderEligibilityResults(data.results, data.student);
-            showToast(`Evaluation complete! Found ${data.results.stats.eligible_count} eligible scholarships.`, 'success');
+            showToast(`Evaluation complete! Found ${data.results.stats.eligible_count} eligible scholarships matching your details.`, 'success');
         } else {
             showToast(data.message || 'Evaluation error', 'error');
         }
@@ -1679,17 +1693,10 @@ function openAuthModal(mode = 'login') {
                     <div>
                         <span class="badge badge-blue">Student & Admin Portal</span>
                         <h3 style="font-size: 22px; font-weight: 800; margin-top: 4px;" id="auth-modal-title">
-                            ${mode === 'login' ? 'Student & Admin Login' : 'Student Registration'}
+                            ${mode === 'login' ? 'Login to Your Portal' : 'Student Registration'}
                         </h3>
                     </div>
                     <button class="modal-close" onclick="closeModal()">✕</button>
-                </div>
-                
-                <!-- Quick Demo Helper Banner -->
-                <div style="background: #f0fdf4; border: 1px solid #86efac; border-radius: var(--radius-md); padding: 10px 14px; font-size: 12px; color: #166534; margin-bottom: 20px;">
-                    💡 <strong>Instant Test Credentials:</strong><br>
-                    Student: <strong>9876543210</strong> / <strong>Student@123</strong><br>
-                    Admin: <strong>9999999999</strong> / <strong>Admin@123</strong>
                 </div>
                 
                 <!-- Auth Forms Container -->
@@ -1704,17 +1711,16 @@ function openAuthModal(mode = 'login') {
 function renderLoginForm() {
     return `
         <form onsubmit="handleLoginSubmit(event)">
+            <div id="auth-login-error" style="display: none; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 10px 12px; border-radius: var(--radius-md); font-size: 13px; font-weight: 600; margin-bottom: 16px;"></div>
+            
             <div class="form-group">
-                <label class="form-label">Registered 10-Digit Mobile Number</label>
-                <div style="display: flex;">
-                    <span style="display: inline-flex; align-items: center; padding: 0 12px; background: #f1f5f9; border: 1.5px solid #d1d5db; border-right: none; border-radius: var(--radius-md) 0 0 var(--radius-md); font-weight: 600; color: #64748b;">+91</span>
-                    <input type="tel" id="auth-login-mobile" class="form-control" style="border-radius: 0 var(--radius-md) var(--radius-md) 0;" placeholder="9876543210" pattern="[0-9]{10}" maxlength="10" required value="9876543210">
-                </div>
+                <label class="form-label">Registered Full Name</label>
+                <input type="text" id="auth-login-name" class="form-control" placeholder="Enter your registered full name" required autofocus>
             </div>
             
             <div class="form-group">
                 <label class="form-label">Password</label>
-                <input type="password" id="auth-login-password" class="form-control" placeholder="Enter password" required value="Student@123">
+                <input type="password" id="auth-login-password" class="form-control" placeholder="Enter your password" required>
             </div>
             
             <div style="display: flex; justify-content: flex-end; margin-bottom: 20px;">
@@ -1722,7 +1728,7 @@ function renderLoginForm() {
             </div>
             
             <button type="submit" id="btn-login-submit" class="btn btn-primary" style="width: 100%; margin-bottom: 16px;">
-                Proceed to SMS OTP Verification 🔒
+                Login to Portal 🔓
             </button>
             
             <div style="text-align: center; font-size: 13.5px; color: #64748b;">
@@ -1735,6 +1741,8 @@ function renderLoginForm() {
 function renderRegisterForm() {
     return `
         <form onsubmit="handleRegisterSubmit(event)">
+            <div id="auth-reg-error" style="display: none; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 10px 12px; border-radius: var(--radius-md); font-size: 13px; font-weight: 600; margin-bottom: 16px;"></div>
+            
             <div class="form-group">
                 <label class="form-label">Full Name</label>
                 <input type="text" id="auth-reg-name" class="form-control" placeholder="e.g. Rahul Patil" required>
@@ -1769,28 +1777,36 @@ function renderRegisterForm() {
     `;
 }
 
-function renderOtpVerificationForm(mobile, purpose, devOtp) {
+function renderOtpVerificationForm(mobile, purpose, devOtp = null, smsMode = 'live') {
+    const isMock = smsMode === 'mock';
     return `
         <form onsubmit="handleOtpSubmit(event, '${mobile}', '${purpose}')">
-            <div style="text-align: center; margin-bottom: 24px;">
+            <div style="text-align: center; margin-bottom: 20px;">
                 <div style="font-size: 40px; margin-bottom: 8px;">📲</div>
-                <h4 style="font-size: 18px; font-weight: 800;">Verify SMS OTP</h4>
+                <h4 style="font-size: 18px; font-weight: 800;">Verify Registration OTP</h4>
                 <p style="font-size: 13.5px; color: #64748b;">
-                    Enter the 6-digit OTP code sent via SMS to <strong>+91 ${mobile}</strong>
+                    ${isMock ? 
+                        `An OTP was generated for <strong>+91 ${mobile}</strong>. Enter the OTP manually below to complete registration.` :
+                        `Enter the 6-digit OTP code sent via SMS to <strong>+91 ${mobile}</strong>.`
+                    }
                 </p>
-                ${devOtp ? `
-                    <div style="margin-top: 10px; background: #fef08a; border: 1px solid #facc15; padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 700; color: #854d0e;">
-                        🔑 Verified OTP Code: <span style="letter-spacing: 3px; font-size: 16px;">${devOtp}</span>
+                ${isMock && devOtp ? `
+                    <div id="demo-sms-notice" style="margin-top: 10px; background: #fef9c3; border: 1px solid #facc15; padding: 10px 12px; border-radius: 8px; font-size: 12.5px; color: #854d0e; text-align: left;">
+                        ℹ️ <strong>Local Demo SMS Mode:</strong> No live SMS gateway API key (Fast2SMS/Twilio) is configured on this server, so carrier SMS cannot reach your phone.<br>
+                        Your verification OTP is <strong style="letter-spacing: 2px; font-size: 14px;">${devOtp}</strong> — please enter it yourself below.
                     </div>
                 ` : ''}
             </div>
             
+            <div id="auth-otp-error" style="display: none; background: #fef2f2; border: 1.5px solid #ef4444; color: #991b1b; padding: 10px 12px; border-radius: var(--radius-md); font-size: 13px; font-weight: 700; margin-bottom: 14px; text-align: center;"></div>
+            
             <div class="form-group">
-                <input type="text" id="auth-otp-input" class="form-control" style="text-align: center; font-size: 24px; letter-spacing: 8px; font-weight: 800;" placeholder="------" maxlength="6" pattern="[0-9]{6}" required autofocus value="${devOtp || ''}">
+                <label class="form-label" style="text-align: center; display: block;">Enter 6-Digit OTP</label>
+                <input type="text" id="auth-otp-input" class="form-control" style="text-align: center; font-size: 24px; letter-spacing: 8px; font-weight: 800;" placeholder="------" maxlength="6" pattern="[0-9]{6}" autocomplete="one-time-code" required autofocus value="">
             </div>
             
             <button type="submit" id="btn-otp-submit" class="btn btn-primary" style="width: 100%; margin-bottom: 16px;">
-                Verify & Continue 🚀
+                Verify OTP & Create Account 🚀
             </button>
             
             <div style="text-align: center; font-size: 12.5px; color: #64748b;">
@@ -1800,43 +1816,183 @@ function renderOtpVerificationForm(mobile, purpose, devOtp) {
     `;
 }
 
+function renderForgotPasswordForm() {
+    const titleEl = document.getElementById('auth-modal-title');
+    const bodyEl = document.getElementById('auth-form-body');
+    if (titleEl) titleEl.textContent = 'Reset Your Password';
+    if (!bodyEl) return;
+    
+    bodyEl.innerHTML = `
+        <form onsubmit="handleForgotPasswordSubmit(event)">
+            <div id="auth-forgot-error" style="display: none; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 10px 12px; border-radius: var(--radius-md); font-size: 13px; font-weight: 600; margin-bottom: 16px;"></div>
+            <p style="font-size: 13.5px; color: #64748b; margin-bottom: 16px;">
+                Enter your registered 10-digit mobile number to receive a password reset OTP.
+            </p>
+            <div class="form-group">
+                <label class="form-label">Registered 10-Digit Mobile Number</label>
+                <div style="display: flex;">
+                    <span style="display: inline-flex; align-items: center; padding: 0 12px; background: #f1f5f9; border: 1.5px solid #d1d5db; border-right: none; border-radius: var(--radius-md) 0 0 var(--radius-md); font-weight: 600; color: #64748b;">+91</span>
+                    <input type="tel" id="auth-forgot-mobile" class="form-control" style="border-radius: 0 var(--radius-md) var(--radius-md) 0;" placeholder="98XXXXXXXX" pattern="[0-9]{10}" maxlength="10" required>
+                </div>
+            </div>
+            <button type="submit" id="btn-forgot-submit" class="btn btn-primary" style="width: 100%; margin-bottom: 16px;">
+                Send Reset OTP 📲
+            </button>
+            <div style="text-align: center; font-size: 13.5px; color: #64748b;">
+                Remembered your password? <a href="javascript:void(0)" onclick="switchAuthMode('login')" style="font-weight: 700;">Back to Login</a>
+            </div>
+        </form>
+    `;
+}
+
+async function handleForgotPasswordSubmit(event) {
+    event.preventDefault();
+    const mobile = document.getElementById('auth-forgot-mobile').value.trim();
+    const errEl = document.getElementById('auth-forgot-error');
+    const btn = document.getElementById('btn-forgot-submit');
+    if (errEl) errEl.style.display = 'none';
+    btn.disabled = true;
+    btn.textContent = "Sending OTP... ⏳";
+    
+    try {
+        const res = await fetch('/api/auth/forgot-password-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ mobile })
+        });
+        const data = await res.json();
+        if (data.success) {
+            showToast(data.message, "success");
+            const isMock = data.sms_mode === 'mock';
+            document.getElementById('auth-form-body').innerHTML = `
+                <form onsubmit="handleResetPasswordSubmit(event, '${mobile}')">
+                    <p style="font-size: 13px; color: #64748b; margin-bottom: 12px;">
+                        Enter the OTP sent to <strong>+91 ${mobile}</strong> and choose a new password.
+                    </p>
+                    ${isMock && data.dev_otp ? `
+                        <div style="margin-bottom: 12px; background: #fef9c3; border: 1px solid #facc15; padding: 8px 12px; border-radius: 6px; font-size: 12.5px; color: #854d0e;">
+                            ℹ️ Demo SMS Mode OTP: <strong>${data.dev_otp}</strong> — enter it manually below.
+                        </div>
+                    ` : ''}
+                    <div id="auth-reset-error" style="display: none; background: #fef2f2; border: 1.5px solid #ef4444; color: #991b1b; padding: 10px 12px; border-radius: var(--radius-md); font-size: 13px; font-weight: 700; margin-bottom: 12px;"></div>
+                    <div class="form-group">
+                        <label class="form-label">6-Digit OTP</label>
+                        <input type="text" id="auth-reset-otp" class="form-control" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit OTP" required value="">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">New Password (Min 6 chars)</label>
+                        <input type="password" id="auth-reset-password" class="form-control" minlength="6" placeholder="Create new password" required>
+                    </div>
+                    <button type="submit" id="btn-reset-submit" class="btn btn-primary" style="width: 100%; margin-bottom: 12px;">Reset Password</button>
+                    <div style="text-align: center; font-size: 13px;"><a href="javascript:void(0)" onclick="switchAuthMode('login')">Back to Login</a></div>
+                </form>
+            `;
+        } else {
+            if (errEl) {
+                errEl.textContent = data.message || "Could not send reset OTP.";
+                errEl.style.display = 'block';
+            }
+            showToast(data.message || "Error", "error");
+        }
+    } catch (err) {
+        console.error(err);
+        showToast("Request failed.", "error");
+    } finally {
+        btn.disabled = false;
+        btn.textContent = "Send Reset OTP 📲";
+    }
+}
+
+async function handleResetPasswordSubmit(event, mobile) {
+    event.preventDefault();
+    const otp = document.getElementById('auth-reset-otp').value.trim();
+    const new_password = document.getElementById('auth-reset-password').value.trim();
+    const errEl = document.getElementById('auth-reset-error');
+    const btn = document.getElementById('btn-reset-submit');
+    if (errEl) errEl.style.display = 'none';
+    btn.disabled = true;
+    btn.textContent = "Updating Password... ⏳";
+    
+    try {
+        const res = await fetch('/api/auth/reset-password', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ mobile, otp, new_password })
+        });
+        const data = await res.json();
+        if (data.success) {
+            showToast(data.message, "success");
+            switchAuthMode('login');
+        } else {
+            const msg = data.message || "OTP is wrong. Please fill the correct one.";
+            if (errEl) {
+                errEl.textContent = msg;
+                errEl.style.display = 'block';
+            }
+            const otpEl = document.getElementById('auth-reset-otp');
+            if (otpEl) { otpEl.value = ''; otpEl.focus(); }
+            showToast(msg, "error");
+        }
+    } catch (err) {
+        console.error(err);
+        showToast("Reset failed.", "error");
+    } finally {
+        btn.disabled = false;
+        btn.textContent = "Reset Password";
+    }
+}
+
 function switchAuthMode(mode) {
     AppState.authContext.mode = mode;
     const titleEl = document.getElementById('auth-modal-title');
     const bodyEl = document.getElementById('auth-form-body');
-    if (titleEl) titleEl.textContent = mode === 'login' ? 'Student & Admin Login' : 'Student Registration';
+    if (titleEl) titleEl.textContent = mode === 'login' ? 'Login to Your Portal' : 'Student Registration';
     if (bodyEl) bodyEl.innerHTML = mode === 'login' ? renderLoginForm() : renderRegisterForm();
 }
 
 async function handleLoginSubmit(event) {
     event.preventDefault();
-    const mobile = document.getElementById('auth-login-mobile').value.trim();
+    const name = document.getElementById('auth-login-name').value.trim();
     const password = document.getElementById('auth-login-password').value.trim();
+    const errEl = document.getElementById('auth-login-error');
+    if (errEl) errEl.style.display = 'none';
     
     const btn = document.getElementById('btn-login-submit');
     btn.disabled = true;
-    btn.textContent = "Verifying Credentials... ⏳";
+    btn.textContent = "Logging in... ⏳";
     
     try {
         const res = await fetch('/api/auth/login', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ mobile, password })
+            body: JSON.stringify({ name, password })
         });
         const data = await res.json();
         
         if (data.success) {
-            showToast(data.message, "success", data.dev_otp);
-            document.getElementById('auth-form-body').innerHTML = renderOtpVerificationForm(mobile, 'login', data.dev_otp);
+            closeModal();
+            showToast(data.message || "Login successful!", "success");
+            await checkAuthStatus();
+            
+            if (data.user.role === 'admin') {
+                navigateTo('admin');
+            } else {
+                navigateTo('dashboard');
+            }
         } else {
-            showToast(data.message || "Invalid credentials.", "error");
+            const msg = data.message || "Invalid name or password.";
+            if (errEl) {
+                errEl.textContent = msg;
+                errEl.style.display = 'block';
+            }
+            showToast(msg, "error");
         }
     } catch (err) {
         console.error(err);
         showToast("Login request failed.", "error");
     } finally {
         btn.disabled = false;
-        btn.textContent = "Proceed to SMS OTP Verification 🔒";
+        btn.textContent = "Login to Portal 🔓";
     }
 }
 
@@ -1846,9 +2002,13 @@ async function handleRegisterSubmit(event) {
     const mobile = document.getElementById('auth-reg-mobile').value.trim();
     const password = document.getElementById('auth-reg-password').value.trim();
     const confirm = document.getElementById('auth-reg-confirm').value.trim();
+    const errEl = document.getElementById('auth-reg-error');
+    if (errEl) errEl.style.display = 'none';
     
     if (password !== confirm) {
-        showToast("Passwords do not match.", "error");
+        const msg = "Passwords do not match.";
+        if (errEl) { errEl.textContent = msg; errEl.style.display = 'block'; }
+        showToast(msg, "error");
         return;
     }
     
@@ -1869,10 +2029,17 @@ async function handleRegisterSubmit(event) {
         const data = await res.json();
         
         if (data.success) {
-            showToast(data.message, "success", data.dev_otp);
-            document.getElementById('auth-form-body').innerHTML = renderOtpVerificationForm(mobile, 'register', data.dev_otp);
+            showToast(data.message, "success");
+            document.getElementById('auth-form-body').innerHTML = renderOtpVerificationForm(
+                data.mobile || mobile,
+                'register',
+                data.dev_otp || null,
+                data.sms_mode || 'mock'
+            );
         } else {
-            showToast(data.message || "Registration failed.", "error");
+            const msg = data.message || "Registration failed.";
+            if (errEl) { errEl.textContent = msg; errEl.style.display = 'block'; }
+            showToast(msg, "error");
         }
     } catch (err) {
         console.error(err);
@@ -1885,19 +2052,34 @@ async function handleRegisterSubmit(event) {
 
 async function handleOtpSubmit(event, mobile, purpose) {
     event.preventDefault();
-    const otp = document.getElementById('auth-otp-input').value.trim();
+    const otpInput = document.getElementById('auth-otp-input');
+    const otp = otpInput ? otpInput.value.trim() : '';
+    const errEl = document.getElementById('auth-otp-error');
+    if (errEl) errEl.style.display = 'none';
+    
+    if (!otp || otp.length !== 6) {
+        const msg = "Please enter the 6-digit OTP code.";
+        if (errEl) { errEl.textContent = msg; errEl.style.display = 'block'; }
+        showToast(msg, "error");
+        return;
+    }
+    
     const btn = document.getElementById('btn-otp-submit');
     btn.disabled = true;
     btn.textContent = "Verifying OTP... ⏳";
     
     try {
-        let endpoint = '/api/auth/verify-login-otp';
-        let payload = { mobile, otp };
+        let endpoint = '/api/auth/verify-register-otp';
+        let payload = {
+            mobile,
+            otp,
+            name: AppState.authContext.name,
+            password: AppState.authContext.password
+        };
         
-        if (purpose === 'register') {
-            endpoint = '/api/auth/verify-register-otp';
-            payload.name = AppState.authContext.name;
-            payload.password = AppState.authContext.password;
+        if (purpose === 'login') {
+            endpoint = '/api/auth/verify-login-otp';
+            payload = { mobile, otp };
         }
         
         const res = await fetch(endpoint, {
@@ -1918,30 +2100,53 @@ async function handleOtpSubmit(event, mobile, purpose) {
                 navigateTo('dashboard');
             }
         } else {
-            showToast(data.message || "Invalid OTP code.", "error");
+            const msg = data.message || "OTP is wrong. Please fill the correct one.";
+            if (errEl) {
+                errEl.textContent = msg;
+                errEl.style.display = 'block';
+            }
+            if (otpInput) {
+                otpInput.value = '';
+                otpInput.focus();
+            }
+            showToast(msg, "error");
         }
     } catch (err) {
         console.error(err);
         showToast("OTP verification failed.", "error");
     } finally {
         btn.disabled = false;
-        btn.textContent = "Verify & Continue 🚀";
+        btn.textContent = "Verify OTP & Create Account 🚀";
     }
 }
 
 async function resendOtp(mobile, purpose) {
+    const errEl = document.getElementById('auth-otp-error');
+    if (errEl) errEl.style.display = 'none';
     try {
-        const res = await fetch('/api/auth/register-otp', {
+        const res = await fetch('/api/auth/resend-otp', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ mobile, name: 'User', password: 'password123' })
+            body: JSON.stringify({ mobile, purpose })
         });
         const data = await res.json();
-        showToast("New OTP sent via SMS.", "info", data.dev_otp);
-        const input = document.getElementById('auth-otp-input');
-        if (input && data.dev_otp) input.value = data.dev_otp;
+        if (data.success) {
+            showToast(data.message || "New OTP sent via SMS.", "info");
+            const notice = document.getElementById('demo-sms-notice');
+            if (notice && data.sms_mode === 'mock' && data.dev_otp) {
+                notice.innerHTML = `ℹ️ <strong>Local Demo SMS Mode:</strong> New OTP generated for +91 ${mobile}: <strong style="letter-spacing: 2px; font-size: 14px;">${data.dev_otp}</strong> — please enter it yourself below.`;
+            }
+            const input = document.getElementById('auth-otp-input');
+            if (input) {
+                input.value = '';
+                input.focus();
+            }
+        } else {
+            showToast(data.message || "Failed to resend OTP.", "error");
+        }
     } catch (err) {
         console.error(err);
+        showToast("Could not resend OTP.", "error");
     }
 }
 

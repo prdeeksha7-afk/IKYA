@@ -373,11 +373,11 @@
                             <div class="form-grid-2">
                                 <div class="form-group">
                                     <label class="form-label">Full Name *</label>
-                                    <input type="text" id="el-name" name="name" class="form-control" value="Aditi Sharma">
+                                    <input type="text" id="el-name" name="name" class="form-control" placeholder="Enter your full name">
                                 </div>
                                 <div class="form-group">
                                     <label class="form-label">Date of Birth</label>
-                                    <input type="date" id="el-dob" name="dob" class="form-control" value="2004-05-14">
+                                    <input type="date" id="el-dob" name="dob" class="form-control">
                                 </div>
                             </div>
                             
@@ -385,6 +385,7 @@
                                 <div class="form-group">
                                     <label class="form-label">Gender *</label>
                                     <select id="el-gender" name="gender" class="form-control">
+                                        <option value="" selected>-- Select Gender --</option>
                                         <option value="Female">Female</option>
                                         <option value="Male">Male</option>
                                         <option value="Other">Other / Transgender</option>
@@ -393,7 +394,8 @@
                                 <div class="form-group">
                                     <label class="form-label">State of Residence *</label>
                                     <select id="el-state" name="state" class="form-control">
-                                        <option value="Karnataka" selected>Karnataka</option>
+                                        <option value="" selected>-- Select State --</option>
+                                        <option value="Karnataka">Karnataka</option>
                                         <option value="Maharashtra">Maharashtra</option>
                                         <option value="Tamil Nadu">Tamil Nadu</option>
                                         <option value="Kerala">Kerala</option>
@@ -413,15 +415,16 @@
                                 </div>
                                 <div class="form-group">
                                     <label class="form-label">District</label>
-                                    <input type="text" id="el-district" name="district" class="form-control" value="Bengaluru Urban">
+                                    <input type="text" id="el-district" name="district" class="form-control" placeholder="e.g. Bengaluru Urban">
                                 </div>
                             </div>
                             
                             <div class="form-grid-2">
                                 <div class="form-group">
-                                    <label class="form-label">Domicile State (Permanent Native State) *</label>
+                                    <label class="form-label">Domicile State (Permanent Native State)</label>
                                     <select id="el-domicile" name="domicile_state" class="form-control">
-                                        <option value="Karnataka" selected>Karnataka</option>
+                                        <option value="" selected>Same as State of Residence</option>
+                                        <option value="Karnataka">Karnataka</option>
                                         <option value="Maharashtra">Maharashtra</option>
                                         <option value="Tamil Nadu">Tamil Nadu</option>
                                         <option value="Kerala">Kerala</option>
@@ -442,8 +445,9 @@
                                 <div class="form-group">
                                     <label class="form-label">Highest Completed Qualification</label>
                                     <select id="el-qualification" name="qualification" class="form-control">
-                                        <option value="PUC / 12th Passed" selected>PUC / 12th Standard Passed</option>
+                                        <option value="PUC / 12th Passed">PUC / 12th Standard Passed</option>
                                         <option value="SSLC / 10th Passed">SSLC / 10th Standard Passed</option>
+                                        <option value="School Student">Currently in School</option>
                                         <option value="Diploma Passed">Polytechnic Diploma</option>
                                         <option value="Bachelor Degree Passed">Undergraduate Degree Passed</option>
                                         <option value="Master Degree Passed">Master's Degree Passed</option>
@@ -455,12 +459,13 @@
                                 <div class="form-group">
                                     <label class="form-label">Current Education Level *</label>
                                     <select id="el-level" name="education_level" class="form-control">
-                                        <option value="Undergraduate" selected>Undergraduate (UG)</option>
+                                        <option value="" selected>-- Select Level --</option>
+                                        <option value="School">School (Class 1 to 10)</option>
+                                        <option value="PUC">PUC / 11th / 12th</option>
+                                        <option value="Diploma">Polytechnic / Diploma</option>
+                                        <option value="Undergraduate">Undergraduate (UG)</option>
                                         <option value="Engineering">Engineering (B.Tech / B.E)</option>
                                         <option value="Medical">Medical (MBBS / BDS / AYUSH)</option>
-                                        <option value="PUC">PUC / 11th / 12th</option>
-                                        <option value="School">School (Class 1 to 10)</option>
-                                        <option value="Diploma">Polytechnic / Diploma</option>
                                         <option value="Postgraduate">Postgraduate (PG)</option>
                                         <option value="PhD">PhD / Research Scholar</option>
                                         <option value="Vocational">Vocational / ITI</option>
@@ -468,14 +473,14 @@
                                 </div>
                                 <div class="form-group">
                                     <label class="form-label">Current Course / Stream *</label>
-                                    <input type="text" id="el-course" name="course" class="form-control" value="B.Tech in Computer Science">
+                                    <input type="text" id="el-course" name="course" class="form-control" placeholder="e.g. B.Tech CSE, MBBS, B.Com, Class 10">
                                 </div>
                                 <div class="form-group">
                                     <label class="form-label">Year of Study</label>
                                     <select id="el-year" name="year_of_study" class="form-control">
-                                        <option value="1st Year">1st Year / Sem 1-2</option>
+                                        <option value="1st Year" selected>1st Year / Sem 1-2</option>
                                         <option value="2nd Year">2nd Year / Sem 3-4</option>
-                                        <option value="3rd Year" selected>3rd Year / Sem 5-6</option>
+                                        <option value="3rd Year">3rd Year / Sem 5-6</option>
                                         <option value="4th Year">4th Year / Sem 7-8</option>
                                     </select>
                                 </div>
@@ -484,13 +489,13 @@
                             <div class="form-grid-2">
                                 <div class="form-group">
                                     <label class="form-label">School / College / University Name</label>
-                                    <input type="text" id="el-institution" name="institution_name" class="form-control" value="RV College of Engineering">
+                                    <input type="text" id="el-institution" name="institution_name" class="form-control" placeholder="e.g. Your School / College / University">
                                 </div>
                                 <div class="form-group">
                                     <label class="form-label">Institution Type *</label>
                                     <select id="el-inst-type" name="institution_type" class="form-control">
-                                        <option value="Government-Aided" selected>Government-Aided</option>
                                         <option value="Government">Government / Public Institution</option>
+                                        <option value="Government-Aided" selected>Government-Aided</option>
                                         <option value="Private">Private Autonomous / Recognized</option>
                                     </select>
                                 </div>
@@ -510,7 +515,7 @@
                             
                             <div class="form-group">
                                 <label class="form-label">Annual Family Gross Income (in ₹) *</label>
-                                <input type="number" id="el-income" name="annual_income" class="form-control" value="200000" min="0" step="10000">
+                                <input type="number" id="el-income" name="annual_income" class="form-control" placeholder="e.g. 200000" min="0" step="5000">
                                 <span style="font-size: 12px; color: #64748b;">Annual total income of all earning family members combined.</span>
                             </div>
                             
@@ -554,11 +559,12 @@
                                 <div class="form-group">
                                     <label class="form-label">Social Category / Reservation *</label>
                                     <select id="el-category" name="category" class="form-control">
-                                        <option value="OBC" selected>OBC (Other Backward Classes)</option>
+                                        <option value="" selected>-- Select Category --</option>
+                                        <option value="General">General Category</option>
+                                        <option value="OBC">OBC (Other Backward Classes)</option>
                                         <option value="SC">SC (Scheduled Caste)</option>
                                         <option value="ST">ST (Scheduled Tribe)</option>
                                         <option value="EWS">EWS (Economically Weaker Section)</option>
-                                        <option value="General">General Category</option>
                                     </select>
                                 </div>
                                 <div class="form-group">
@@ -596,6 +602,7 @@
                                     <label class="form-label">Special Social Beneficiary Category</label>
                                     <select id="el-special-cat" name="special_category" class="form-control">
                                         <option value="None" selected>None</option>
+                                        <option value="Single Girl Child">Single Girl Child</option>
                                         <option value="Single Parent">Single Parent Dependent Child</option>
                                         <option value="Orphan">Orphan / Loss of Both Parents</option>
                                         <option value="Rural Background">Rural Area Resident</option>
@@ -636,7 +643,7 @@
                                 </div>
                                 <div class="form-group">
                                     <label class="form-label">Previous Examination Score *</label>
-                                    <input type="number" id="el-score" name="academic_score" class="form-control" value="84.5" step="0.1">
+                                    <input type="number" id="el-score" name="academic_score" class="form-control" placeholder="e.g. 82.5 or 8.6" step="0.1" min="0" max="100">
                                     <span style="font-size: 12px; color: #64748b;">e.g. 84.5 if percentage, or 8.9 if CGPA</span>
                                 </div>
                             </div>
@@ -814,15 +821,8 @@
                 <p style="color: #64748b; font-size: 15px;">Need help finding a scholarship or checking your eligibility? We're here for you.</p>
             </div>
             
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 36px;">
-                <div class="card">
-                    <div style="font-size: 28px; margin-bottom: 8px;">📞</div>
-                    <h4 style="font-size: 16px; font-weight: 700;">Student Helpline</h4>
-                    <p style="font-size: 13.5px; color: #64748b; margin: 4px 0;">Monday to Saturday, 9:00 AM – 6:00 PM</p>
-                    <div style="font-size: 15px; font-weight: 700; color: #1e3a8a; margin-top: 8px;">1800-425-IKYA (Toll Free)</div>
-                </div>
-                
-                <div class="card">
+            <div style="max-width: 440px; margin: 0 auto 36px auto;">
+                <div class="card" style="text-align: center;">
                     <div style="font-size: 28px; margin-bottom: 8px;">✉️</div>
                     <h4 style="font-size: 16px; font-weight: 700;">Email Support</h4>
                     <p style="font-size: 13.5px; color: #64748b; margin: 4px 0;">Expect a reply within 24 business hours</p>

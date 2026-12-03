@@ -98,26 +98,117 @@ class IkyaScholarsTestCase(unittest.TestCase):
         print("Verified Defence welfare scheme eligibility matching.")
 
     def test_auth_and_otp_flow(self):
-        # 1. Login with demo student
+        # 1. Login directly with Name and Password (NO OTP on login)
         login_res = self.app.post('/api/auth/login', data=json.dumps({
-            "mobile": "9876543210",
+            "name": "Aditi Sharma",
             "password": "Student@123"
         }), content_type='application/json')
         self.assertEqual(login_res.status_code, 200)
         login_data = json.loads(login_res.data)
-        self.assertTrue(login_data['otp_sent'])
-        dev_otp = login_data['dev_otp']
-        self.assertIsNotNone(dev_otp)
+        self.assertTrue(login_data['success'])
+        self.assertNotIn('otp_sent', login_data)
+        self.assertEqual(login_data['user']['name'], 'Aditi Sharma')
         
-        # 2. Verify login OTP
-        verify_res = self.app.post('/api/auth/verify-login-otp', data=json.dumps({
-            "mobile": "9876543210",
-            "otp": dev_otp
+        # 2. Registration requires OTP and gives clear message on wrong OTP
+        reg_mobile = "9123456789"
+        otp_res = self.app.post('/api/auth/register-otp', data=json.dumps({
+            "name": "Test Register User",
+            "mobile": reg_mobile,
+            "password": "TestPass@123"
         }), content_type='application/json')
-        self.assertEqual(verify_res.status_code, 200)
-        verify_data = json.loads(verify_res.data)
-        self.assertTrue(verify_data['success'])
-        print(f"Verified Auth & OTP Flow. User: {verify_data['user']['name']}")
+        self.assertEqual(otp_res.status_code, 200)
+        otp_data = json.loads(otp_res.data)
+        self.assertTrue(otp_data['success'])
+        
+        # Wrong OTP check
+        bad_verify = self.app.post('/api/auth/verify-register-otp', data=json.dumps({
+            "name": "Test Register User",
+            "mobile": reg_mobile,
+            "password": "TestPass@123",
+            "otp": "000000"
+        }), content_type='application/json')
+        self.assertEqual(bad_verify.status_code, 400)
+        bad_data = json.loads(bad_verify.data)
+        self.assertFalse(bad_data['success'])
+        self.assertIn('wrong', bad_data['message'].lower())
+        
+        # Clean up OTP rows for test mobile
+        conn = get_db()
+        conn.execute("DELETE FROM otp_verifications WHERE mobile = ?", (reg_mobile,))
+        conn.commit()
+        conn.close()
+        print("Verified Name+Password Login (no OTP) and Registration OTP validation.")
+
+    def test_full_registration_login_and_ui_corrections(self):
+        # 1. Helpline phone removed, email support kept
+        home_html = self.app.get('/').data.decode('utf-8')
+        self.assertNotIn('1800-425-IKYA', home_html)
+        self.assertNotIn('Student Helpline', home_html)
+        self.assertIn('support@ikyascholars.org', home_html)
+
+        # 2. JS checks: OTP input must not be auto-filled, Login uses Name + Password
+        with open('static/js/app.js', 'r', encoding='utf-8') as f:
+            js = f.read()
+        self.assertIn('id="auth-otp-input"', js)
+        self.assertNotIn('value="${devOtp', js)
+        self.assertIn('id="auth-login-name"', js)
+        self.assertIn('id="auth-login-password"', js)
+
+        # 3. Full Register -> Wrong OTP -> Correct OTP -> Direct Name+Password Login
+        mobile = "9111222333"
+        conn = get_db()
+        conn.execute("DELETE FROM users WHERE mobile = ?", (mobile,))
+        conn.execute("DELETE FROM otp_verifications WHERE mobile = ?", (mobile,))
+        conn.commit()
+        conn.close()
+
+        otp_res = self.app.post('/api/auth/register-otp', json={
+            "name": "Rohan Kumar",
+            "mobile": mobile,
+            "password": "MyPass@123"
+        }).get_json()
+        self.assertTrue(otp_res['success'])
+        otp = otp_res['dev_otp']
+
+        # Wrong OTP returns exact message
+        bad = self.app.post('/api/auth/verify-register-otp', json={
+            "name": "Rohan Kumar",
+            "mobile": mobile,
+            "password": "MyPass@123",
+            "otp": "999999"
+        })
+        self.assertEqual(bad.status_code, 400)
+        self.assertIn('OTP is wrong', bad.get_json()['message'])
+
+        # Correct OTP creates account
+        ok = self.app.post('/api/auth/verify-register-otp', json={
+            "name": "Rohan Kumar",
+            "mobile": mobile,
+            "password": "MyPass@123",
+            "otp": otp
+        })
+        self.assertEqual(ok.status_code, 200)
+        self.assertTrue(ok.get_json()['success'])
+
+        # Logout & login directly with Name + Password (no OTP)
+        self.app.post('/api/auth/logout')
+        login = self.app.post('/api/auth/login', json={
+            "name": "Rohan Kumar",
+            "password": "MyPass@123"
+        })
+        self.assertEqual(login.status_code, 200)
+        login_json = login.get_json()
+        self.assertTrue(login_json['success'])
+        self.assertNotIn('otp_sent', login_json)
+        self.assertEqual(login_json['user']['name'], 'Rohan Kumar')
+
+        # Clean up test user
+        conn = get_db()
+        conn.execute("DELETE FROM users WHERE mobile = ?", (mobile,))
+        conn.execute("DELETE FROM otp_verifications WHERE mobile = ?", (mobile,))
+        conn.commit()
+        conn.close()
+        print("Verified helpline removal, manual OTP, wrong OTP prompt, and direct Name+Password login.")
 
 if __name__ == '__main__':
     unittest.main()

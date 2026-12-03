@@ -1,4 +1,9 @@
 import os
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
 
 class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY', 'ikya-scholars-secure-key-2026-xyz')
@@ -9,11 +14,12 @@ class Config:
     ALLOWED_EXTENSIONS = {'pdf', 'png', 'jpg', 'jpeg'}
 
     # SMS Provider Configuration
-    # Options: 'mock' (default for testing), 'fast2sms', 'twilio', 'msg91'
+    # Options: 'mock' (local demo), 'fast2sms', 'twilio', 'msg91', 'textbelt'
     SMS_PROVIDER = os.environ.get('SMS_PROVIDER', 'mock')
     
     # Fast2SMS config (Indian SMS Gateway)
     FAST2SMS_API_KEY = os.environ.get('FAST2SMS_API_KEY', '')
+    FAST2SMS_ROUTE = os.environ.get('FAST2SMS_ROUTE', 'q')  # 'otp' (DLT) or 'q' (Quick SMS)
     
     # Twilio config
     TWILIO_ACCOUNT_SID = os.environ.get('TWILIO_ACCOUNT_SID', '')

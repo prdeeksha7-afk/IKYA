@@ -25,34 +25,66 @@ def generate_otp() -> str:
     """Generate a genuine 6-digit numeric OTP."""
     return f"{secrets.randbelow(900000) + 100000}"
 
+def normalize_mobile(mobile: str) -> str:
+    """Extract clean 10-digit Indian mobile number."""
+    digits = ''.join(ch for ch in str(mobile or '') if ch.isdigit())
+    if len(digits) == 12 and digits.startswith('91'):
+        digits = digits[2:]
+    elif len(digits) == 11 and digits.startswith('0'):
+        digits = digits[1:]
+    return digits
+
 def send_sms_otp(mobile: str, otp: str, purpose: str = 'verification') -> dict:
     """
-    Sends genuine SMS OTP via configured SMS Gateway,
-    or falls back to mock/dev mode with clear logs & feedback.
+    Sends genuine SMS OTP via configured SMS Gateway (Fast2SMS / Twilio / MSG91).
+    Falls back to demo/mock mode when no live gateway credentials are configured.
     """
+    clean_mobile = normalize_mobile(mobile)
     message = f"Your IKYA SCHOLARS verification OTP is {otp}. Valid for 10 minutes. Do not share this OTP with anyone."
     
-    provider = Config.SMS_PROVIDER.lower()
+    # Auto-detect configured real SMS gateway even if SMS_PROVIDER wasn't explicitly changed
+    provider = (Config.SMS_PROVIDER or 'mock').strip().lower()
+    if provider == 'mock':
+        if Config.FAST2SMS_API_KEY:
+            provider = 'fast2sms'
+        elif Config.TWILIO_ACCOUNT_SID and Config.TWILIO_AUTH_TOKEN and Config.TWILIO_PHONE_NUMBER:
+            provider = 'twilio'
+        elif Config.MSG91_AUTH_KEY:
+            provider = 'msg91'
     
     # 1. Fast2SMS Integration (Popular Indian SMS Gateway)
     if provider == 'fast2sms' and Config.FAST2SMS_API_KEY:
         try:
             url = "https://www.fast2sms.com/dev/bulkV2"
-            payload = {
-                "variables_values": otp,
-                "route": "otp",
-                "numbers": mobile
-            }
+            route = (getattr(Config, 'FAST2SMS_ROUTE', 'q') or 'q').lower()
+            if route == 'otp':
+                payload = {
+                    "variables_values": otp,
+                    "route": "otp",
+                    "numbers": clean_mobile
+                }
+            else:
+                payload = {
+                    "message": message,
+                    "language": "english",
+                    "route": "q",
+                    "numbers": clean_mobile
+                }
             headers = {
                 'authorization': Config.FAST2SMS_API_KEY,
                 'Content-Type': "application/x-www-form-urlencoded"
             }
-            resp = requests.post(url, data=payload, headers=headers, timeout=5)
+            resp = requests.post(url, data=payload, headers=headers, timeout=8)
             data = resp.json()
             if data.get("return"):
-                return {"success": True, "message": "SMS sent successfully via Fast2SMS", "otp_sent": True}
+                return {
+                    "success": True,
+                    "message": f"SMS OTP sent to +91-{clean_mobile}",
+                    "otp_sent": True,
+                    "sms_mode": "live"
+                }
             else:
-                return {"success": False, "message": f"Fast2SMS error: {data.get('message')}"}
+                return {"success": False, "message": f"Fast2SMS error: {data.get('message', 'Failed to send SMS')}"}
         except Exception as e:
             return {"success": False, "message": f"SMS gateway error: {str(e)}"}
             
@@ -60,15 +92,20 @@ def send_sms_otp(mobile: str, otp: str, purpose: str = 'verification') -> dict:
     elif provider == 'twilio' and Config.TWILIO_ACCOUNT_SID and Config.TWILIO_AUTH_TOKEN:
         try:
             url = f"https://api.twilio.com/2010-04-01/Accounts/{Config.TWILIO_ACCOUNT_SID}/Messages.json"
-            formatted_mobile = mobile if mobile.startswith('+') else f"+91{mobile}"
+            formatted_mobile = mobile if str(mobile).startswith('+') else f"+91{clean_mobile}"
             data = {
                 "From": Config.TWILIO_PHONE_NUMBER,
                 "To": formatted_mobile,
                 "Body": message
             }
-            resp = requests.post(url, data=data, auth=(Config.TWILIO_ACCOUNT_SID, Config.TWILIO_AUTH_TOKEN), timeout=5)
+            resp = requests.post(url, data=data, auth=(Config.TWILIO_ACCOUNT_SID, Config.TWILIO_AUTH_TOKEN), timeout=8)
             if resp.status_code in [200, 201]:
-                return {"success": True, "message": "SMS sent successfully via Twilio", "otp_sent": True}
+                return {
+                    "success": True,
+                    "message": f"SMS OTP sent to {formatted_mobile}",
+                    "otp_sent": True,
+                    "sms_mode": "live"
+                }
             else:
                 return {"success": False, "message": f"Twilio error: {resp.text}"}
         except Exception as e:
@@ -77,16 +114,24 @@ def send_sms_otp(mobile: str, otp: str, purpose: str = 'verification') -> dict:
     # 3. MSG91 Integration
     elif provider == 'msg91' and Config.MSG91_AUTH_KEY:
         try:
-            url = f"https://api.msg91.com/api/v5/otp?template_id={Config.MSG91_TEMPLATE_ID}&mobile=91{mobile}&authkey={Config.MSG91_AUTH_KEY}&otp={otp}"
-            resp = requests.get(url, timeout=5)
-            return {"success": True, "message": "SMS sent via MSG91", "otp_sent": True}
+            url = f"https://api.msg91.com/api/v5/otp?template_id={Config.MSG91_TEMPLATE_ID}&mobile=91{clean_mobile}&authkey={Config.MSG91_AUTH_KEY}&otp={otp}"
+            resp = requests.get(url, timeout=8)
+            data = resp.json() if resp.headers.get('content-type', '').startswith('application/json') else {}
+            if resp.status_code == 200 and data.get('type', 'success') != 'error':
+                return {
+                    "success": True,
+                    "message": f"SMS OTP sent to +91-{clean_mobile}",
+                    "otp_sent": True,
+                    "sms_mode": "live"
+                }
+            return {"success": False, "message": f"MSG91 error: {data.get('message', resp.text)}"}
         except Exception as e:
             return {"success": False, "message": f"MSG91 error: {str(e)}"}
             
-    # 4. Mock / Development Mode
+    # 4. Mock / Local Mode (when no SMS Gateway API key is set)
     print(f"\n=======================================================")
-    print(f" [IKYA SCHOLARS SMS GATEWAY - SIMULATED SMS DISPATCH] ")
-    print(f" To: +91-{mobile}")
+    print(f" [IKYA SCHOLARS SMS GATEWAY - DEMO MODE (NO API KEY)] ")
+    print(f" To: +91-{clean_mobile}")
     print(f" Purpose: {purpose.upper()}")
     print(f" OTP CODE: [ {otp} ]")
     print(f" Message: {message}")
@@ -94,14 +139,16 @@ def send_sms_otp(mobile: str, otp: str, purpose: str = 'verification') -> dict:
     print(f"=======================================================\n")
     
     return {
-        "success": True, 
-        "message": f"OTP sent to +91-{mobile}", 
+        "success": True,
+        "message": f"OTP generated for +91-{clean_mobile} (Demo SMS mode: configure FAST2SMS_API_KEY / TWILIO in .env for real phone SMS delivery).",
         "otp_sent": True,
-        "dev_otp": otp # Passed for seamless test environment access
+        "sms_mode": "mock",
+        "dev_otp": otp
     }
 
 def create_and_send_otp(mobile: str, purpose: str) -> dict:
     """Store generated OTP in database and dispatch via SMS."""
+    clean_mobile = normalize_mobile(mobile)
     otp = generate_otp()
     expires_at = datetime.datetime.now() + datetime.timedelta(minutes=10)
     
@@ -112,22 +159,26 @@ def create_and_send_otp(mobile: str, purpose: str) -> dict:
     cursor.execute("""
         UPDATE otp_verifications SET verified = 2 
         WHERE mobile = ? AND purpose = ? AND verified = 0
-    """, (mobile, purpose))
+    """, (clean_mobile, purpose))
     
     # Insert new OTP
     cursor.execute("""
         INSERT INTO otp_verifications (mobile, otp_code, purpose, expires_at, verified)
         VALUES (?, ?, ?, ?, 0)
-    """, (mobile, otp, purpose, expires_at.strftime("%Y-%m-%d %H:%M:%S")))
+    """, (clean_mobile, otp, purpose, expires_at.strftime("%Y-%m-%d %H:%M:%S")))
     
     conn.commit()
     conn.close()
     
-    sms_res = send_sms_otp(mobile, otp, purpose)
+    sms_res = send_sms_otp(clean_mobile, otp, purpose)
     return sms_res
 
 def verify_otp_code(mobile: str, otp: str, purpose: str) -> bool:
     """Verify an OTP for given mobile and purpose."""
+    clean_mobile = normalize_mobile(mobile)
+    clean_otp = str(otp or '').strip()
+    if not clean_otp:
+        return False
     conn = get_db()
     cursor = conn.cursor()
     now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -136,7 +187,7 @@ def verify_otp_code(mobile: str, otp: str, purpose: str) -> bool:
         SELECT id FROM otp_verifications
         WHERE mobile = ? AND otp_code = ? AND purpose = ? AND verified = 0 AND expires_at >= ?
         ORDER BY id DESC LIMIT 1
-    """, (mobile, otp, purpose, now_str))
+    """, (clean_mobile, clean_otp, purpose, now_str))
     
     row = cursor.fetchone()
     if row:
